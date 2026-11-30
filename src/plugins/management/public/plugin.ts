@@ -112,6 +112,8 @@ export class ManagementPlugin
           setBreadcrumbs: coreStart.chrome.setBreadcrumbs,
           hideInAppNavigation,
           uiSettings: coreStart.uiSettings,
+          application: coreStart.application,
+          docLinks: coreStart.docLinks,
         });
       },
     });
