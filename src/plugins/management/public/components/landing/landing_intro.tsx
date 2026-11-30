@@ -206,11 +206,7 @@ export const LandingIntro = ({ application, docLinks, history, apps }: LandingIn
             </h2>
           </EuiTitle>
           <EuiSpacer size="s" />
-          <EuiDescriptionList
-            listItems={tools}
-            textStyle="reverse"
-            data-test-subj="managementLandingTools"
-          />
+          <EuiDescriptionList listItems={tools} data-test-subj="managementLandingTools" />
         </>
       )}
     </div>
