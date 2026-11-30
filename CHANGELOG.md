@@ -6,6 +6,12 @@
 | ----- | ----------------------- |
 |       | Support for Wazuh 5.0.1 |
 
+### Fixed
+
+| Issue                                                         | Comment                                                                                                                     |
+| ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| [#1747](https://github.com/wazuh/wazuh-dashboard/issues/1747) | An upgrade no longer overwrites a modified `node.options` (RPM) or leaves out the Node.js options the dashboard needs (DEB) |
+
 ## Prior versions
 
 - [v4.14.8](https://github.com/wazuh/wazuh-dashboard/blob/v4.14.8/CHANGELOG.md)
