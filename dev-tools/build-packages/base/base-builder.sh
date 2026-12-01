@@ -152,6 +152,21 @@ log
 cp -f $config_path/opensearch_dashboards.prod.yml config/opensearch_dashboards.yml
 cp -f $config_path/node.options.prod config/node.options
 
+# The options the dashboard needs go into the launchers, not into node.options: the
+# packages keep a modified node.options on upgrade, which would then miss a new option.
+# use_node reads node.options after OSD_NODE_OPTS_PREFIX, so a value set there still wins.
+required_node_opts="--max-semi-space-size=64 --unhandled-rejections=warn"
+sed -i "s|OSD_NODE_OPTS_PREFIX=\"|OSD_NODE_OPTS_PREFIX=\"${required_node_opts} |" \
+  bin/opensearch-dashboards bin/opensearch-dashboards-plugin
+sed -i "s|^OSD_USE_NODE_JS_FILE_PATH=|OSD_NODE_OPTS_PREFIX=\"${required_node_opts}\" OSD_USE_NODE_JS_FILE_PATH=|" \
+  bin/opensearch-dashboards-keystore
+for launcher in opensearch-dashboards opensearch-dashboards-plugin opensearch-dashboards-keystore; do
+  if ! grep -q -- "OSD_NODE_OPTS_PREFIX=\"${required_node_opts}" "bin/${launcher}"; then
+    echo "Could not add the required Node.js options to bin/${launcher}"
+    exit 1
+  fi
+done
+
 log
 log "Fixing shebangs"
 log
