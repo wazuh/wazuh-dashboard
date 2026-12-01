@@ -342,6 +342,7 @@ rm -fr %{buildroot}
 
 %config(noreplace) %attr(0640, root, %{GROUP}) "/etc/default/wazuh-dashboard"
 %config(noreplace) %attr(0640, root, %{GROUP}) "%{CONFIG_DIR}/opensearch_dashboards.yml"
+%config(noreplace) %attr(0640, root, %{GROUP}) "%{CONFIG_DIR}/node.options"
 
 %attr(444, root, root) %{INSTALL_DIR}/VERSION.json
 %dir %attr(755, root, root) %{INSTALL_DIR}
@@ -547,7 +548,6 @@ rm -fr %{buildroot}
 %attr(750, root, root) "%{INSTALL_DIR}/bin/resolve-credentials"
 %attr(644, root, root) "%{INSTALL_DIR}/bin/resolve-credentials.js"
 %dir %attr(755, root, root) "%{INSTALL_DIR}/config"
-%attr(640, root, %{GROUP}) "%{CONFIG_DIR}/node.options"
 %attr(644, root, root) "/usr/lib/systemd/system/wazuh-dashboard.service"
 
 %changelog

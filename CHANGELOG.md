@@ -13,6 +13,12 @@
 | ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
 | [#1746](https://github.com/wazuh/wazuh-dashboard/issues/1746) | The JSON editors of Advanced settings no longer request a missing `json_worker.js` or log errors in the browser console |
 
+### Fixed
+
+| Issue                                                         | Comment                                                                                                                     |
+| ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| [#1747](https://github.com/wazuh/wazuh-dashboard/issues/1747) | An upgrade no longer overwrites a modified `node.options` (RPM) or leaves out the Node.js options the dashboard needs (DEB) |
+
 ## Prior versions
 
 - [v4.14.8](https://github.com/wazuh/wazuh-dashboard/blob/v4.14.8/CHANGELOG.md)
