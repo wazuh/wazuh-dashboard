@@ -7,6 +7,12 @@
 |                                                               | Support for Wazuh 5.0.1                                                                         |
 | [#1809](https://github.com/wazuh/wazuh-dashboard/issues/1809) | Added an introduction to Dashboards Management with common tasks and a description of each tool |
 
+### Fixed
+
+| Issue                                                         | Comment                                                                                                                 |
+| ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| [#1746](https://github.com/wazuh/wazuh-dashboard/issues/1746) | The JSON editors of Advanced settings no longer request a missing `json_worker.js` or log errors in the browser console |
+
 ## Prior versions
 
 - [v4.14.8](https://github.com/wazuh/wazuh-dashboard/blob/v4.14.8/CHANGELOG.md)
