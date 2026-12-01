@@ -1,12 +1,9 @@
 ## Node command line options
 ## See `node --help` and `node --v8-options` for available options
 ## Please note you should specify one option per line
-##
-## Wazuh - the options the dashboard needs are set by its launcher, not here,
-## so an upgrade that keeps this file does not leave them out. An option set
-## here overrides the launcher's value. The launcher sets:
-##   --unhandled-rejections=warn  (do not terminate the process on an
-##                                 unhandled promise rejection)
 
 ## max size of old space in megabytes
 #--max-old-space-size=4096
+
+## Wazuh - do not terminate process on unhandled promise rejection
+--unhandled-rejections=warn
