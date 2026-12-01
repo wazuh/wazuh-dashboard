@@ -2,9 +2,10 @@
 
 ### Added
 
-| Issue | Comment                 |
-| ----- | ----------------------- |
-|       | Support for Wazuh 5.0.1 |
+| Issue                                                         | Comment                                                                                         |
+| ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+|                                                               | Support for Wazuh 5.0.1                                                                         |
+| [#1809](https://github.com/wazuh/wazuh-dashboard/issues/1809) | Added an introduction to Dashboards Management with common tasks and a description of each tool |
 
 ## Prior versions
 

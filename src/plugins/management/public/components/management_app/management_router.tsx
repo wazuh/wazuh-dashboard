@@ -36,6 +36,7 @@ import { ManagementAppWrapper } from '../management_app_wrapper';
 import { ManagementLandingPage } from '../landing';
 import { ManagementAppDependencies } from './management_app';
 import { ManagementSection } from '../../utils';
+import { ManagementSectionId } from '../../types';
 
 interface ManagementRouterProps {
   history: AppMountParameters['history'];
@@ -80,6 +81,21 @@ export const ManagementRouter = memo(
                 <ManagementLandingPage
                   version={dependencies.opensearchDashboardsVersion}
                   setBreadcrumbs={setBreadcrumbs}
+                  introProps={
+                    dependencies.application && dependencies.docLinks
+                      ? {
+                          application: dependencies.application,
+                          docLinks: dependencies.docLinks,
+                          history,
+                          apps:
+                            sections
+                              .find(
+                                (section) => section.id === ManagementSectionId.OpenSearchDashboards
+                              )
+                              ?.getAppsEnabled() ?? [],
+                        }
+                      : undefined
+                  }
                 />
               )}
             />
