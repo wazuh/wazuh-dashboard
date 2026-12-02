@@ -50,6 +50,23 @@ js-file() {
   echo "./plugins/$1/target/public/$1.$2.js"
 }
 
+# Set modes from content, not from the npm archives or the build umask:
+# directories 755, files 644, scripts (#!) and ELF binaries 755.
+normalize-modes() {
+  find "$1" -type d -exec chmod 755 {} +
+  find "$1" -type f -exec chmod 644 {} +
+  find "$1" -type f -print0 | (
+    export LC_ALL=C
+    while IFS= read -r -d '' file; do
+      magic=''
+      IFS= read -r -N 4 magic <"$file" || true
+      if [[ "$magic" == '#!'* || "$magic" == $'\x7fELF' ]]; then
+        printf '%s\0' "$file"
+      fi
+    done
+  ) | xargs -0 -r chmod 755
+}
+
 # Paths
 current_path="$(
   cd $(dirname $0)
@@ -140,6 +157,37 @@ log
 cp -f $config_path/opensearch_dashboards.prod.yml config/opensearch_dashboards.yml
 cp -f $config_path/node.options.prod config/node.options
 
+# The options the dashboard needs go into the launchers, not into node.options: the
+# packages keep a modified node.options on upgrade, which would then miss a new option.
+# use_node reads node.options after OSD_NODE_OPTS_PREFIX, so a value set there still wins.
+required_node_opts="--unhandled-rejections=warn"
+sed -i "s|OSD_NODE_OPTS_PREFIX=\"|OSD_NODE_OPTS_PREFIX=\"${required_node_opts} |" \
+  bin/opensearch-dashboards bin/opensearch-dashboards-plugin
+sed -i "s|^OSD_USE_NODE_JS_FILE_PATH=|OSD_NODE_OPTS_PREFIX=\"${required_node_opts}\" OSD_USE_NODE_JS_FILE_PATH=|" \
+  bin/opensearch-dashboards-keystore
+for launcher in opensearch-dashboards opensearch-dashboards-plugin opensearch-dashboards-keystore; do
+  if ! grep -q -- "OSD_NODE_OPTS_PREFIX=\"${required_node_opts}" "bin/${launcher}"; then
+    echo "Could not add the required Node.js options to bin/${launcher}"
+    exit 1
+  fi
+done
+
+log
+log "Adding credentials resolver"
+log
+
+# The credentials resolver: a launcher and the program it runs on the bundled Node.
+install -m 750 "${tmp_dir}/credentials/resolve-credentials" bin/resolve-credentials
+install -m 644 "${tmp_dir}/credentials/resolve-credentials.js" bin/resolve-credentials.js
+
+log
+log "Adding credentials resolver"
+log
+
+# The credentials resolver: a launcher and the program it runs on the bundled Node.
+install -m 750 "${tmp_dir}/credentials/resolve-credentials" bin/resolve-credentials
+install -m 644 "${tmp_dir}/credentials/resolve-credentials.js" bin/resolve-credentials.js
+
 log
 log "Adding credentials resolver"
 log
@@ -153,15 +201,21 @@ log "Fixing shebangs"
 log
 # TODO: investigate to remove this if possible
 # Fix ambiguous shebangs (necessary for RPM building)
-grep -rnwl './node_modules/' -e '#!/usr/bin/env python$' | xargs -I {} sed -i 's/#!\/usr\/bin\/env python/#!\/usr\/bin\/env python3/g' {}
-grep -rnwl './node_modules/' -e '#!/usr/bin/python$' | xargs -I {} sed -i 's/#!\/usr\/bin\/python/#!\/usr\/bin\/python3/g' {}
+grep -rnwl './node_modules/' './plugins/' -e '#!/usr/bin/env python$' | xargs -I {} sed -i 's/#!\/usr\/bin\/env python/#!\/usr\/bin\/env python3/g' {}
+grep -rnwl './node_modules/' './plugins/' -e '#!/usr/bin/python$' | xargs -I {} sed -i 's/#!\/usr\/bin\/python/#!\/usr\/bin\/python3/g' {}
+
+log
+log "Normalizing file modes"
+log
+
+mkdir -p $out_dir
+cp ${current_path}/VERSION.json .
+normalize-modes .
 
 log
 log "Compressing final package"
 log
 
-mkdir -p $out_dir
-cp ${current_path}/VERSION.json .
 tar -czf $out_dir/wazuh-dashboard-$version-$revision-linux-$architecture.tar.gz *
 
 log Done!

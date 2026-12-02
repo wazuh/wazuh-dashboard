@@ -342,6 +342,7 @@ rm -fr %{buildroot}
 
 %config(noreplace) %attr(0640, root, %{GROUP}) "/etc/default/wazuh-dashboard"
 %config(noreplace) %attr(0640, root, %{GROUP}) "%{CONFIG_DIR}/opensearch_dashboards.yml"
+%config(noreplace) %attr(0640, root, %{GROUP}) "%{CONFIG_DIR}/node.options"
 
 %attr(444, root, root) %{INSTALL_DIR}/VERSION.json
 %dir %attr(755, root, root) %{INSTALL_DIR}
@@ -547,13 +548,12 @@ rm -fr %{buildroot}
 %attr(750, root, root) "%{INSTALL_DIR}/bin/resolve-credentials"
 %attr(644, root, root) "%{INSTALL_DIR}/bin/resolve-credentials.js"
 %dir %attr(755, root, root) "%{INSTALL_DIR}/config"
-%attr(640, root, %{GROUP}) "%{CONFIG_DIR}/node.options"
 %attr(644, root, root) "/usr/lib/systemd/system/wazuh-dashboard.service"
 
 %changelog
 * Wed Dec 16 2026 support <info@wazuh.com> - 4.14.13
 - More info: https://documentation.wazuh.com/current/release-notes/release-4-14-13.html
-* Wed Dec 02 2026 support <info@wazuh.com> - 4.14.12
+* Thu Dec 10 2026 support <info@wazuh.com> - 4.14.12
 - More info: https://documentation.wazuh.com/current/release-notes/release-4-14-12.html
 * Wed Nov 25 2026 support <info@wazuh.com> - 5.0.0
 - More info: https://documentation.wazuh.com/current/release-notes/release-5-0-0.html

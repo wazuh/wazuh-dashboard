@@ -201,6 +201,56 @@ describe('uiSettings', () => {
         expect(MockUiSettingsClientConstructor.mock.calls[0][0].overrides).toEqual(overrides);
       });
 
+      // Wazuh
+      describe('overrides of setting keys with dots', () => {
+        const startWithOverrides = async (nestedOverrides: Record<string, any>) => {
+          const coreContext = mockCoreContext.create();
+          coreContext.configService.atPath.mockReturnValue(
+            new BehaviorSubject({ overrides: nestedOverrides, permission })
+          );
+          const customizedService = new UiSettingsService(coreContext);
+          const { register } = await customizedService.setup(setupDeps);
+          register({
+            'enrollment.dns': { value: '', schema: schema.string() },
+            'enrollment.port': { value: '', schema: schema.string() },
+            'reports.csv.maxRows': { value: 10000, schema: schema.number() },
+            objectSetting: { value: {}, schema: schema.object({}, { unknowns: 'allow' }) },
+          });
+          const start = await customizedService.start();
+          start.asScopedToClient(savedObjectsClient);
+          return MockUiSettingsClientConstructor.mock.calls[0][0].overrides;
+        };
+
+        it('folds the objects the config loader nests back into the registered keys', async () => {
+          expect(
+            await startWithOverrides({
+              enrollment: { dns: 'enroll.example.com', port: '1517' },
+              reports: { csv: { maxRows: 500 } },
+              overrideBaz: 'baz',
+            })
+          ).toEqual({
+            'enrollment.dns': 'enroll.example.com',
+            'enrollment.port': '1517',
+            'reports.csv.maxRows': 500,
+            overrideBaz: 'baz',
+          });
+        });
+
+        it('keeps the objects that do not lead to a registered key', async () => {
+          const unknownOverrides = { unknown: { nested: 'value' }, objectSetting: { a: 'b' } };
+
+          expect(await startWithOverrides(unknownOverrides)).toBe(unknownOverrides);
+        });
+
+        it('validates the folded overrides', async () => {
+          await expect(
+            startWithOverrides({ reports: { csv: { maxRows: 'many' } } })
+          ).rejects.toMatchInlineSnapshot(
+            `[ValidationError: [ui settings overrides [reports.csv.maxRows]]: expected value of type [number] but got [string]]`
+          );
+        });
+      });
+
       it('passes a copy of set defaults to UiSettingsClient', async () => {
         const setup = await service.setup(setupDeps);
         setup.register(defaults);
