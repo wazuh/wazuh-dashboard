@@ -127,6 +127,7 @@ CASES=(
   "D24|Declared dependencies, package scripts and payload|case_declared_dependencies|dashboard"
   "D25|Session cookie password is generated once and never rotated|case_cookie_password_stable|dashboard"
   "D26|Session cookie password configured in opensearch_dashboards.yml|case_yml_cookie_password|dashboard"
+  "D27|Upgrade keeps a changed node.options|case_upgrade_keeps_node_options|dashboard-previous"
   "F01|Install order: indexer, manager, dashboard|case_order_imd|full"
   "F02|Install order: indexer, dashboard, manager|case_order_idm|full"
   "F03|Install order: manager, indexer, dashboard|case_order_mid|full"
@@ -1174,6 +1175,37 @@ case_upgrade_stopped() {
   check_cookie_password_kept_across_restart
 }
 
+# The server's Node runs with <option>: use_node passes the options on its command line.
+server_runs_with() {
+  local pid
+  pid=$(systemctl show -p MainPID --value "${NAME}" 2>/dev/null)
+  [ -n "${pid}" ] && [ "${pid}" != 0 ] || return 1
+  tr '\0' '\n' <"/proc/${pid}/cmdline" | grep -qxF -- "$1"
+}
+
+case_upgrade_keeps_node_options() {
+  install_previous
+  local opts="${CONFIG_DIR}/node.options" user_opt="--max-old-space-size=3072" expected
+  step "Change node.options as an operator would"
+  printf '%s\n' "${user_opt}" >>"${opts}"
+  expected=$(pkg_file_version "${DASHBOARD_PKG}")
+  step "Upgrade to ${expected} keeping the changed node.options"
+  case "${FAMILY}" in
+    # As an operator who answers "keep" to the conffile prompt
+    deb) check "upgrade succeeds" dpkg -i --force-confdef --force-confold "${DASHBOARD_PKG}" ;;
+    rpm) check "upgrade succeeds" pkg_upgrade "${DASHBOARD_PKG}" ;;
+  esac
+  check "installed version is ${expected}" test "$(pkg_installed_version)" = "${expected}"
+  check "node.options keeps the operator's option" grep -qxF -- "${user_opt}" "${opts}"
+  info "node.options files: $(cd "${CONFIG_DIR}" && echo node.options*)"
+  check "systemctl start succeeds" svc_start
+  check_running
+  step "The server gets both the operator's options and the package's"
+  check "the server runs with the operator's ${user_opt}" server_runs_with "${user_opt}"
+  check "the server runs with --unhandled-rejections=warn" \
+    server_runs_with --unhandled-rejections=warn
+}
+
 case_no_wazuh_host() {
   install_ok "${DASHBOARD_PKG}"
   # wazuh_core.hosts itself is required by the plugin's config schema (the dashboard exits with a
@@ -1334,6 +1366,23 @@ case_declared_dependencies() {
       check "the scriptlets keep the %% operators" pkg_scripts_have '${json%%' '${INSTALLED_VER%%.*}'
       ;;
   esac
+  step "node.options is kept on upgrade and the launchers carry the required Node.js options"
+  case "${FAMILY}" in
+    deb)
+      check "node.options is a conffile" \
+        grep -qxF "${CONFIG_DIR}/node.options" "/var/lib/dpkg/info/${NAME}.conffiles"
+      ;;
+    rpm)
+      check "node.options is %config(noreplace)" \
+        contains "$(rpm -q --qf '[%{FILENAMES} %{FILEFLAGS:fflags}\n]' "${NAME}")" \
+        "${CONFIG_DIR}/node.options cn"
+      ;;
+  esac
+  local launcher
+  for launcher in opensearch-dashboards opensearch-dashboards-plugin opensearch-dashboards-keystore; do
+    check "bin/${launcher} passes --unhandled-rejections=warn" \
+      grep -qF 'OSD_NODE_OPTS_PREFIX="--unhandled-rejections=warn' "${INSTALL_DIR}/bin/${launcher}"
+  done
   step "Payload"
   local list found
   case "${FAMILY}" in
