@@ -39,6 +39,7 @@
 | [#1668](https://github.com/wazuh/wazuh-dashboard/issues/1668)                                                               | Changed the packages to declare only `passwd` (DEB) and `/bin/sh` with the account tools (RPM), and their scripts and the service launcher to no longer call `grep`, `sed`, `cut`, `xargs` or `ps`                                                |
 | [#1752](https://github.com/wazuh/wazuh-dashboard/issues/1752) [#1779](https://github.com/wazuh/wazuh-dashboard/issues/1779) | Changed the bundled Node.js runtime from `22.22.0` to `22.23.4` to fix the October 2026 Node.js security vulnerabilities                                                                                                                          |
 | [#1770](https://github.com/wazuh/wazuh-dashboard/issues/1770)                                                               | Changed the `axios` dependency from `1.13.5` to `1.18.1`, removing the unused `wait-on` dependency                                                                                                                                                |
+| [#1816](https://github.com/wazuh/wazuh-dashboard/issues/1816)                                                               | Aligned the `dompurify`, `@hapi/wreck`, `qs`, `tmp`, `fast-uri`, `ip-address`, `hono`, `@hono/node-server` and `basic-ftp` dependency versions with 4.x                                                                                           |
 
 ### Removed
 
