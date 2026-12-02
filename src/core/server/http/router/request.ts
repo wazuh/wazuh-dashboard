@@ -104,7 +104,7 @@ export interface OpenSearchDashboardsRequestEvents {
  * `hapi` request object, supported during migration process only for backward compatibility.
  * @public
  */
-export interface LegacyRequest extends Request {} // eslint-disable-line @typescript-eslint/no-empty-interface
+export type LegacyRequest = Request;
 
 /**
  * OpenSearch Dashboards specific abstraction for an incoming request.
