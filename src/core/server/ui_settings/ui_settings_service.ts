@@ -30,6 +30,8 @@
 
 import { combineLatest, Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
+// Wazuh: used to fold the nested overrides into dotted setting keys
+import { isPlainObject } from 'lodash';
 import { firstValueFrom, mapToObject } from '@osd/std';
 
 import { CoreService } from '../../types';
@@ -133,6 +135,8 @@ export class UiSettingsService
   }
 
   public async start({ opensearch }: StartDeps = {}): Promise<InternalUiSettingsServiceStart> {
+    // Wazuh: the plugins register their settings on setup, so all the keys are known here
+    this.overrides = this.foldNestedOverrides(this.overrides);
     this.validatesDefinitions();
     this.validatesOverrides();
 
@@ -207,6 +211,36 @@ export class UiSettingsService
         definition.schema.validate(definition.value, {}, `ui settings defaults [${key}]`);
       }
     }
+  }
+
+  /**
+   * Wazuh: the config loader expands every dotted key into nested objects, so an override such as
+   * `uiSettings.overrides.enrollment.dns` arrives as `{ enrollment: { dns } }`. A setting key can
+   * contain dots, so a nested object under a key that is not registered is folded back into the
+   * dotted keys, when at least one of them is a registered setting. Anything else is kept as it
+   * is, and the same object is returned when nothing is folded.
+   */
+  private foldNestedOverrides(overrides: Record<string, any>): Record<string, any> {
+    const fold = (key: string, value: unknown): Array<[string, unknown]> => {
+      if (this.uiSettingsDefaults.has(key) || !isPlainObject(value)) {
+        return [[key, value]];
+      }
+
+      const nested = value as Record<string, unknown>;
+      const entries = Object.entries(nested).flatMap(([nestedKey, nestedValue]) =>
+        fold(`${key}.${nestedKey}`, nestedValue)
+      );
+
+      return entries.some(([entryKey]) => this.uiSettingsDefaults.has(entryKey))
+        ? entries
+        : [[key, value]];
+    };
+
+    const folded = Object.entries(overrides).flatMap(([key, value]) => fold(key, value));
+
+    return folded.every(([key]) => Object.prototype.hasOwnProperty.call(overrides, key))
+      ? overrides
+      : Object.fromEntries(folded);
   }
 
   private validatesOverrides() {
