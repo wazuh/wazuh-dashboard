@@ -116,8 +116,10 @@ case "${FAMILY}" in
     echo "node.options is a conffile"
     ;;
   rpm)
-    rpm -q --qf '[%{FILENAMES} %{FILEFLAGS:fflags}\n]' "${NAME}" |
-      grep -qxF "${NODE_OPTIONS_FILE} cn" ||
+    # Capture first: piping into grep -q would close the pipe early, rpm would get SIGPIPE and
+    # pipefail would fail the check even when the line matches.
+    rpm_files=$(rpm -q --qf '[%{FILENAMES} %{FILEFLAGS:fflags}\n]' "${NAME}")
+    grep -qxF "${NODE_OPTIONS_FILE} cn" <<<"${rpm_files}" ||
       fail "node.options is not %config(noreplace)"
     echo "node.options is %config(noreplace)"
     [ -f "${NODE_OPTIONS_FILE}.rpmnew" ] || fail "node.options.rpmnew was not written"
