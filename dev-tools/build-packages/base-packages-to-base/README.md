@@ -29,15 +29,15 @@ Example:
 
 ```bash
 bash run-docker-compose.sh \
-    --app 5.0.0 \
-    --base 5.0.0 \
-    --security 5.0.0 \
-    --securityAnalytics 5.0.0 \
-    --reporting 5.0.0 \
-    --alerting 5.0.0 \
-    --notifications 5.0.0 \
+    --app v5.0.0-rc3 \
+    --base v5.0.0-rc3 \
+    --security v5.0.0-rc3 \
+    --securityAnalytics v5.0.0-rc3 \
+    --reporting v5.0.0-rc3 \
+    --alerting v5.0.0-rc3 \
+    --notifications v5.0.0-rc3 \
     --arm \
     --node-version 22.23.4
 ```
 
-This example will create a packages folder that inside will have the packages divided by repository of the 5.0.0 git reference of each one.
+This example will create a packages folder that inside will have the packages divided by repository of the v5.0.0-rc3 git reference of each one.
