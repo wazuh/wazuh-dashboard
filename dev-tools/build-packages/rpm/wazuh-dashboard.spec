@@ -256,7 +256,7 @@ rm -fr %{buildroot}
 %dir %attr(750, %{USER}, %{GROUP}) "%{INSTALL_DIR}/src/docs"
 %dir %attr(750, %{USER}, %{GROUP}) "%{INSTALL_DIR}/node_modules"
 %attr(-, %{USER}, %{GROUP}) "%{INSTALL_DIR}/node_modules/*"
-%attr(750, %{USER}, %{GROUP}) "%{INSTALL_DIR}/node_modules/.yarn-integrity"
+%attr(644, %{USER}, %{GROUP}) "%{INSTALL_DIR}/node_modules/.yarn-integrity"
 %dir %attr(750, %{USER}, %{GROUP}) "%{INSTALL_DIR}/node"
 %attr(-, %{USER}, %{GROUP}) "%{INSTALL_DIR}/node/*"
 %dir %attr(750, %{USER}, %{GROUP}) "%{INSTALL_DIR}/data"
@@ -413,7 +413,7 @@ rm -fr %{buildroot}
 %changelog
 * Wed Dec 16 2026 support <info@wazuh.com> - 4.14.13
 - More info: https://documentation.wazuh.com/current/release-notes/release-4-14-13.html
-* Wed Dec 02 2026 support <info@wazuh.com> - 4.14.12
+* Thu Dec 10 2026 support <info@wazuh.com> - 4.14.12
 - More info: https://documentation.wazuh.com/current/release-notes/release-4-14-12.html
 * Wed Nov 25 2026 support <info@wazuh.com> - 4.14.11
 - More info: https://documentation.wazuh.com/current/release-notes/release-4-14-11.html
