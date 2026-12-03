@@ -431,6 +431,18 @@ jobs:
               '${{needs.setup-variables.outputs.PREVIOUS}}' \
               '${{needs.setup-variables.outputs.VERSION}}'"
 
+      - name: Test upgrade keeps a modified node.options
+        if: ${{ needs.setup-variables.outputs.PREVIOUS != '' }}
+        env:
+          SYSTEM: ${{ inputs.system }}
+        run: |
+          bash ${{ github.workspace }}/dev-tools/test-packages/run_in_systemd_container.sh \
+            "${{ github.workspace }}" \
+            "bash /test-packages/test-upgrade-node-options.sh \
+              '${{needs.setup-variables.outputs.PACKAGE_NAME}}' \
+              '${{needs.setup-variables.outputs.PREVIOUS}}' \
+              '${{needs.setup-variables.outputs.VERSION}}'"
+
       - name: RPM - Clone automation repo
         if: ${{ inputs.system == 'rpm' }}
         env:

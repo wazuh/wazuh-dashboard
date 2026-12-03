@@ -2,11 +2,16 @@
 ## See `node --help` and `node --v8-options` for available options
 ## Please note you should specify one option per line
 
+## The dashboard launchers already set the Node.js options it needs:
+##   --max-semi-space-size=64
+##   --unhandled-rejections=warn
+## This file is read after them, so a value set here overrides the launcher's.
+
 ## max size of old space in megabytes
 #--max-old-space-size=4096
 
 ## max size of semi space in megabytes
---max-semi-space-size=64
+#--max-semi-space-size=64
 
 ## Wazuh - do not terminate process on unhandled promise rejection
---unhandled-rejections=warn
+#--unhandled-rejections=warn

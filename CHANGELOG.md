@@ -8,6 +8,10 @@ All notable changes to the Wazuh app project will be documented in this file.
 
 - Support for Wazuh 4.14.13
 
+### Fixed
+
+- Fixed an upgrade overwriting a modified `node.options` (RPM) or leaving out the Node.js options the dashboard needs (DEB) [#1747](https://github.com/wazuh/wazuh-dashboard/issues/1747)
+
 ## Wazuh dashboard v4.14.12 - OpenSearch Dashboards 2.19.7 - Revision 01
 
 ### Added
