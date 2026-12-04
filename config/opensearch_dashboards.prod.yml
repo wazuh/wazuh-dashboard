@@ -16,6 +16,14 @@ uiSettings.overrides.defaultRoute: /app/wz-home
 opensearch_security.session.ttl: 900000
 opensearch_security.session.keepalive: true
 
+# Content-Security-Policy: the default rules plus frame-ancestors, so only the
+# dashboard itself can frame its pages. These rules replace the defaults.
+csp.rules:
+  - "script-src 'unsafe-eval' 'self'"
+  - "worker-src blob: 'self'"
+  - "style-src 'unsafe-inline' 'self'"
+  - "frame-ancestors 'self'"
+
 # Define the Wazuh server hosts
 wazuh_core.hosts:
   default:
