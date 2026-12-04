@@ -9,9 +9,10 @@
 
 ### Fixed
 
-| Issue                                                         | Comment                                                                                                                 |
-| ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| [#1746](https://github.com/wazuh/wazuh-dashboard/issues/1746) | The JSON editors of Advanced settings no longer request a missing `json_worker.js` or log errors in the browser console |
+| Issue                                                         | Comment                                                                                                                                                         |
+| ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [#1746](https://github.com/wazuh/wazuh-dashboard/issues/1746) | The JSON editors of Advanced settings no longer request a missing `json_worker.js` or log errors in the browser console                                         |
+| [#1778](https://github.com/wazuh/wazuh-dashboard/issues/1778) | Dashboards Management no longer lists the Data sources page when multiple data sources are disabled, where it always failed with "Could not fetch data sources" |
 
 ### Fixed
 
