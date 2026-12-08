@@ -74,33 +74,31 @@ export async function resolveSavedObjectsImportErrors({
   const filter = createObjectsFilter(retries);
 
   // Get the objects to resolve errors
-  const { errors: collectorErrors, collectedObjects: objectsToResolve } = await collectSavedObjects(
-    {
-      readStream,
-      objectLimit,
-      filter,
-      supportedTypes,
-      dataSourceId,
-    }
-  );
+  const { errors: collectorErrors, collectedObjects } = await collectSavedObjects({
+    readStream,
+    objectLimit,
+    filter,
+    supportedTypes,
+    dataSourceId,
+  });
   errorAccumulator = [...errorAccumulator, ...collectorErrors];
 
-  const configErrors: SavedObjectsImportError[] = objectsToResolve
-    .filter((obj) => obj.type === 'config')
-    .map((obj) => ({
+  // Advanced Settings (`config`) objects are never imported. A retry can still name one, for
+  // example when the import UI retries every failure of the first attempt, so it is reported
+  // as unsupported while the other objects of the request are resolved.
+  const configErrors: SavedObjectsImportError[] = [];
+  const objectsToResolve = collectedObjects.filter((obj) => {
+    if (obj.type !== 'config') return true;
+    configErrors.push({
       error: { type: 'unsupported_type' } as SavedObjectsImportUnsupportedTypeError,
       type: obj.type,
       id: obj.id,
       title: obj.id,
       meta: { title: obj.id },
-    }));
-  if (configErrors.length > 0) {
-    return {
-      successCount: 0,
-      success: false,
-      errors: configErrors,
-    };
-  }
+    });
+    return false;
+  });
+  errorAccumulator = [...errorAccumulator, ...configErrors];
 
   // Create a map of references to replace for each object to avoid iterating through
   // retries for every object to resolve
