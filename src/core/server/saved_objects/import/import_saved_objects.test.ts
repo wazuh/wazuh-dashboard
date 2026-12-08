@@ -787,30 +787,37 @@ describe('#importSavedObjectsFromStream', () => {
       expect(createSavedObjects).not.toHaveBeenCalled();
     });
 
-    test('early return if import contains config type mixed with valid objects', async () => {
+    test('imports supported objects and reports config as unsupported', async () => {
       const options = setupOptions();
       const configObj = createConfigObject();
       const validObj = createObject();
-      const collectedObjects = [validObj, configObj];
-
-      const errors = [
-        {
-          type: configObj.type,
-          id: configObj.id,
-          title: configObj.id,
-          meta: { title: configObj.id },
-          error: { type: 'unsupported_type' },
-        },
-      ];
+      const validKey = `${validObj.type}:${validObj.id}`;
+      const configKey = `${configObj.type}:${configObj.id}`;
       getMockFn(collectSavedObjects).mockResolvedValue({
         errors: [],
-        collectedObjects,
-        importIdMap: new Map(),
+        collectedObjects: [validObj, configObj],
+        importIdMap: new Map([
+          [validKey, {}],
+          [configKey, {}],
+        ]),
       });
+      getMockFn(createSavedObjects).mockImplementationOnce(async ({ objects }) => ({
+        errors: [],
+        createdObjects: objects,
+      }));
+
       const result = await importSavedObjectsFromStream(options);
-      const expectedErrors = errors.map(({ type, id }) => expect.objectContaining({ type, id }));
-      expect(result).toEqual({ success: false, successCount: 0, errors: expectedErrors });
-      expect(createSavedObjects).not.toHaveBeenCalled();
+
+      expect(result).toMatchObject({
+        success: false,
+        successCount: 1,
+        successResults: [{ type: validObj.type, id: validObj.id }],
+        errors: [{ type: configObj.type, id: configObj.id, error: { type: 'unsupported_type' } }],
+      });
+      expect(validateReferences).toHaveBeenCalledWith([validObj], savedObjectsClient, namespace);
+      expect(createSavedObjects).toHaveBeenCalledWith(
+        expect.objectContaining({ objects: [validObj], importIdMap: new Map([[validKey, {}]]) })
+      );
     });
 
     test('early return if import contains config type in workspace-scoped import', async () => {
