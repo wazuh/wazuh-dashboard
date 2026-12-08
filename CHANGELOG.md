@@ -6,6 +6,12 @@
 | ----- | ----------------------- |
 |       | Support for Wazuh 5.1.0 |
 
+### Fixed
+
+| Issue                                                         | Comment                                                     |
+| ------------------------------------------------------------- | ----------------------------------------------------------- |
+| [#1683](https://github.com/wazuh/wazuh-dashboard/issues/1683) | Use current time zone data when formatting Dashboard dates. |
+
 ## Prior versions
 
 - [v4.14.8](https://github.com/wazuh/wazuh-dashboard/blob/v4.14.8/CHANGELOG.md)
