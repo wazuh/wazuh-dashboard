@@ -135,6 +135,30 @@ pre-start sets it back to `root:wazuh-dashboard 0640`.
   that were running with the built-in default end once, when the new value takes effect; nodes that
   were already restarted with the shared value before the upgrade keep their sessions.
 
+Every node on the same indexer must also share the same `wazuh_ai_assistant.encryptionKey`. The AI
+assistant providers are stored in the indexer, so every node reads the same encrypted API keys, but
+only a node with the key that encrypted them can decrypt them. On any other node, testing the
+provider or chatting with it fails with
+`Provider API key could not be decrypted. Check the server encryption key configuration.` Share the
+key before saving any provider, in one of two ways:
+
+- **Copy the keystore.** Copy `/etc/wazuh-dashboard/opensearch_dashboards.keystore` from the first
+  node to the others, owned by `root:wazuh-dashboard` with mode `0640`, and restart them. This
+  copies every entry, `opensearch_security.cookie.password` among them.
+- **Set the same value.** The value must be the base64 encoding of exactly 32 bytes, for example the
+  output of `openssl rand -base64 32`, kept in a file only root can read (for example
+  `/root/ai-key`, mode `600`). Replace the generated key on every node and restart:
+
+  ```bash
+  /usr/share/wazuh-dashboard/bin/opensearch-dashboards-keystore add \
+    wazuh_ai_assistant.encryptionKey --force --stdin --allow-root < /root/ai-key
+  systemctl restart wazuh-dashboard
+  ```
+
+  `--force` is required, because the package has already generated a key. The CLI has no `get`, so
+  this always sets a new key: the API keys saved before can no longer be decrypted, and must be
+  entered again in **AI Assistant > Settings > Providers**.
+
 ## Trust rules
 
 Every file read as root must be a regular file (no symlink) in a regular directory, both owned by
