@@ -553,7 +553,7 @@ rm -fr %{buildroot}
 %changelog
 * Wed Dec 16 2026 support <info@wazuh.com> - 4.14.13
 - More info: https://documentation.wazuh.com/current/release-notes/release-4-14-13.html
-* Thu Dec 10 2026 support <info@wazuh.com> - 5.0.0
+* Mon Dec 14 2026 support <info@wazuh.com> - 5.0.0
 - More info: https://documentation.wazuh.com/current/release-notes/release-5-0-0.html
 * Thu Dec 10 2026 support <info@wazuh.com> - 4.14.12
 - More info: https://documentation.wazuh.com/current/release-notes/release-4-14-12.html
