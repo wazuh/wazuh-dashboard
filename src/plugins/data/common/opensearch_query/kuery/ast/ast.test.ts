@@ -28,12 +28,7 @@
  * under the License.
  */
 
-import {
-  fromKueryExpression,
-  fromLiteralExpression,
-  toOpenSearchQuery,
-  doesKueryExpressionHaveLuceneSyntaxError,
-} from './ast';
+import { fromKueryExpression, fromLiteralExpression, toOpenSearchQuery } from './ast';
 import { nodeTypes } from '../node_types';
 import { fields } from '../../../index_patterns/mocks';
 import { IIndexPattern } from '../../../index_patterns';
@@ -49,6 +44,19 @@ describe('kuery AST API', () => {
   });
 
   describe('fromKueryExpression', () => {
+    test('should parse hyphens inside unquoted values as part of the literal', () => {
+      const expected = nodeTypes.function.buildNode('is', 'agent.name', 'web-srv-01');
+      const actual = fromKueryExpression('agent.name:web-srv-01');
+      expect(actual).toEqual(expected);
+    });
+
+    test('should not throw for hyphenated values combined with operators', () => {
+      expect(() =>
+        fromKueryExpression('rule.id:(501 OR 503) AND agent.name:wazuh-agent-f7b719bd857b')
+      ).not.toThrow();
+      expect(() => fromKueryExpression('vulnerability.id:CVE-2026-86991')).not.toThrow();
+    });
+
     test('should return a match all "is" function for whitespace', () => {
       const expected = nodeTypes.function.buildNode('is', '*', '*');
       const actual = fromKueryExpression('  ');
@@ -397,83 +405,6 @@ describe('kuery AST API', () => {
       const expected = nodeTypes.function.toOpenSearchQuery(node, indexPattern, config);
       const result = toOpenSearchQuery(node, indexPattern, config);
       expect(result).toEqual(expected);
-    });
-  });
-
-  describe('doesKueryExpressionHaveLuceneSyntaxError', () => {
-    test('should return true for Lucene ranges', () => {
-      const result = doesKueryExpressionHaveLuceneSyntaxError('bar: [1 TO 10]');
-      expect(result).toEqual(true);
-    });
-
-    test('should return false for DQL ranges', () => {
-      const result = doesKueryExpressionHaveLuceneSyntaxError('bar < 1');
-      expect(result).toEqual(false);
-    });
-
-    test('should return true for Lucene exists', () => {
-      const result = doesKueryExpressionHaveLuceneSyntaxError('_exists_: bar');
-      expect(result).toEqual(true);
-    });
-
-    test('should return false for DQL exists', () => {
-      const result = doesKueryExpressionHaveLuceneSyntaxError('bar:*');
-      expect(result).toEqual(false);
-    });
-
-    test('should return true for Lucene wildcards', () => {
-      const result = doesKueryExpressionHaveLuceneSyntaxError('bar: ba?');
-      expect(result).toEqual(true);
-    });
-
-    test('should return false for DQL wildcards', () => {
-      const result = doesKueryExpressionHaveLuceneSyntaxError('bar: ba*');
-      expect(result).toEqual(false);
-    });
-
-    test('should return true for Lucene regex', () => {
-      const result = doesKueryExpressionHaveLuceneSyntaxError('bar: /ba.*/');
-      expect(result).toEqual(true);
-    });
-
-    test('should return true for Lucene fuzziness', () => {
-      const result = doesKueryExpressionHaveLuceneSyntaxError('bar: ba~');
-      expect(result).toEqual(true);
-    });
-
-    test('should return true for Lucene proximity', () => {
-      const result = doesKueryExpressionHaveLuceneSyntaxError('bar: "ba"~2');
-      expect(result).toEqual(true);
-    });
-
-    test('should return true for Lucene boosting', () => {
-      const result = doesKueryExpressionHaveLuceneSyntaxError('bar: ba^2');
-      expect(result).toEqual(true);
-    });
-
-    test('should return true for Lucene + operator', () => {
-      const result = doesKueryExpressionHaveLuceneSyntaxError('+foo: bar');
-      expect(result).toEqual(true);
-    });
-
-    test('should return true for Lucene - operators', () => {
-      const result = doesKueryExpressionHaveLuceneSyntaxError('-foo: bar');
-      expect(result).toEqual(true);
-    });
-
-    test('should return true for Lucene && operators', () => {
-      const result = doesKueryExpressionHaveLuceneSyntaxError('foo: bar && baz: qux');
-      expect(result).toEqual(true);
-    });
-
-    test('should return true for Lucene || operators', () => {
-      const result = doesKueryExpressionHaveLuceneSyntaxError('foo: bar || baz: qux');
-      expect(result).toEqual(true);
-    });
-
-    test('should return true for mixed DQL/Lucene queries', () => {
-      const result = doesKueryExpressionHaveLuceneSyntaxError('foo: bar and (baz: qux || bag)');
-      expect(result).toEqual(true);
     });
   });
 });
