@@ -110,9 +110,12 @@ export const useDiscoverDownloadCsv = ({
         const size = Math.min(hits || 0, maxCsvRows);
         rowsToDownload = await fetchForMaxCsvOption(size);
       }
+      // Wazuh: neutralize spreadsheet formulae in the exported cells, not in the header.
+      // const csvRowData = rowsToDownload.map(
+      //   formatRowsForCsv({ displayedColumnNames, indexPattern })
+      // );
       const csvRowData = rowsToDownload
         .map(formatRowsForCsv({ displayedColumnNames, indexPattern }))
-        // Wazuh: neutralize spreadsheet formulae in the exported cells, not in the header
         .map((row) => row.map(neutralizeCsvFormula));
       const csvData = unparse(
         { fields: displayedColumnNames, data: csvRowData },

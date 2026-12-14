@@ -75,7 +75,9 @@ export const toCsv = function (formatted: boolean, { rows, columns, uiSettings }
     const rowArray = [];
     for (const col of columns) {
       const value = row[col.id];
-      // Wazuh: neutralize spreadsheet formulae in the exported cells, not in the header
+      // Wazuh: neutralize spreadsheet formulae in the exported cells, not in the header.
+      // const formattedValue =
+      //   formatted && col.formatter ? escape(col.formatter.convert(value)) : escape(value);
       const formattedValue = escape(
         neutralizeCsvFormula(formatted && col.formatter ? col.formatter.convert(value) : value)
       );

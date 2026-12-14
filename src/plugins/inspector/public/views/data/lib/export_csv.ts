@@ -77,7 +77,8 @@ function buildCsv(
   const orderedFieldNames = columns.map((col) => col.field);
   const csvRows = rows.map((row) => {
     return orderedFieldNames.map((field) =>
-      // Wazuh: neutralize spreadsheet formulae in the exported cells, not in the header
+      // Wazuh: neutralize spreadsheet formulae in the exported cells, not in the header.
+      // escape(valueFormatter ? valueFormatter(row[field]) : row[field], quoteValues)
       escape(
         neutralizeCsvFormula(valueFormatter ? valueFormatter(row[field]) : row[field]) as string,
         quoteValues
