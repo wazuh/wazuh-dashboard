@@ -98,4 +98,38 @@ describe('ComponentRegistry', () => {
 
     expect(component.displayName).toEqual('<AwesomeComponent>');
   });
+  describe('category sections', () => {
+    it('should return the sections of a category sorted by order', () => {
+      const registry = new ComponentRegistry();
+      const first = () => <div />;
+      const second = () => <span />;
+      registry.setup.registerCategorySection({
+        id: 'b',
+        category: 'cat',
+        order: 2,
+        component: second,
+      });
+      registry.setup.registerCategorySection({
+        id: 'a',
+        category: 'cat',
+        order: 1,
+        component: first,
+      });
+      registry.setup.registerCategorySection({ id: 'c', category: 'other', component: first });
+
+      expect(registry.start.getCategorySections('cat').map(({ id }) => id)).toEqual(['a', 'b']);
+      expect(registry.start.getCategorySections()).toHaveLength(3);
+      expect(registry.start.getCategorySections('missing')).toEqual([]);
+    });
+
+    it('should disallow registering a section with a duplicate id', () => {
+      const registry = new ComponentRegistry();
+      const component = () => <div />;
+      registry.setup.registerCategorySection({ id: 'a', category: 'cat', component });
+
+      expect(() =>
+        registry.setup.registerCategorySection({ id: 'a', category: 'cat', component })
+      ).toThrow('Category section with id a is already registered.');
+    });
+  });
 });

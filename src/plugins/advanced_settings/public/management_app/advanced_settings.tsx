@@ -110,7 +110,15 @@ export class AdvancedSettingsComponent extends Component<
   initSettings = this.mapConfig;
   initGroupedSettings = this.mapSettings;
   initCategories(groupedSettings: GroupedSettings) {
-    return Object.keys(groupedSettings).sort((a, b) => {
+    // A category can exist only through a registered section, with no settings.
+    const sectionCategories = this.props.componentRegistry
+      .getCategorySections()
+      .map(({ category }) => category);
+    const allCategories = Array.from(
+      new Set([...Object.keys(groupedSettings), ...sectionCategories])
+    );
+
+    return allCategories.sort((a, b) => {
       if (a === DEFAULT_CATEGORY) return -1;
       if (b === DEFAULT_CATEGORY) return 1;
       if (a > b) return 1;
@@ -310,6 +318,8 @@ export class AdvancedSettingsComponent extends Component<
           visibleSettings={filteredSettings}
           categories={this.categories}
           categoryCounts={this.categoryCounts}
+          componentRegistry={this.props.componentRegistry}
+          isFiltering={Boolean(query.text)}
           clearQuery={this.clearQuery}
           save={this.saveConfig}
           showNoResultsMessage={!footerQueryMatched}

@@ -51,6 +51,7 @@ import { DocLinksStart, ToastsStart } from 'opensearch-dashboards/public';
 import { createPortal } from 'react-dom';
 import { toMountPoint } from '../../../../../opensearch_dashboards_react/public';
 
+import { ComponentRegistry } from '../../../component_registry';
 import { getCategoryName } from '../../lib';
 import { Field, getEditableValue } from '../field';
 import { FieldSetting, SettingsChanges, FieldState } from '../../types';
@@ -62,6 +63,10 @@ interface FormProps {
   visibleSettings: Record<string, FieldSetting[]>;
   categories: Category[];
   categoryCounts: Record<string, number>;
+  /** Source of the custom sections rendered at the end of a category. */
+  componentRegistry?: ComponentRegistry['start'];
+  /** A search is active: categories that only have custom sections are hidden. */
+  isFiltering?: boolean;
   clearQuery: () => void;
   save: (changes: SettingsChanges) => Promise<boolean[]>;
   showNoResultsMessage: boolean;
@@ -254,6 +259,12 @@ export class Form extends PureComponent<FormProps> {
     return null;
   }
 
+  renderCategorySections(category: Category) {
+    const sections = this.props.componentRegistry?.getCategorySections(category) ?? [];
+
+    return sections.map(({ id, component: Section }) => <Section key={id} />);
+  }
+
   renderCategory(category: Category, settings: FieldSetting[], totalSettings: number) {
     return (
       <Fragment key={category}>
@@ -282,6 +293,7 @@ export class Form extends PureComponent<FormProps> {
                 />
               );
             })}
+            {this.renderCategorySections(category)}
           </EuiForm>
         </EuiPanel>
         <EuiSpacer size="l" />
@@ -404,12 +416,26 @@ export class Form extends PureComponent<FormProps> {
 
   render() {
     const { unsavedChanges } = this.state;
-    const { visibleSettings, categories, categoryCounts, clearQuery } = this.props;
+    const {
+      visibleSettings,
+      categories,
+      categoryCounts,
+      clearQuery,
+      componentRegistry,
+      isFiltering,
+    } = this.props;
     const currentCategories: Category[] = [];
     const hasUnsavedChanges = !isEmpty(unsavedChanges);
 
     categories.forEach((category) => {
       if (visibleSettings[category] && visibleSettings[category].length) {
+        currentCategories.push(category);
+      } else if (
+        !isFiltering &&
+        !categoryCounts[category] &&
+        componentRegistry?.getCategorySections(category).length
+      ) {
+        // Only custom sections: shown while no search narrows the page.
         currentCategories.push(category);
       }
     });
@@ -421,8 +447,8 @@ export class Form extends PureComponent<FormProps> {
             ? currentCategories.map((category) => {
                 return this.renderCategory(
                   category,
-                  visibleSettings[category],
-                  categoryCounts[category]
+                  visibleSettings[category] ?? [],
+                  categoryCounts[category] ?? 0
                 );
               })
             : this.maybeRenderNoSettings(clearQuery)}

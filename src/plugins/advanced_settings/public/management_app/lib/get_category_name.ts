@@ -63,6 +63,9 @@ const names: Record<string, string> = {
   search: i18n.translate('advancedSettings.categoryNames.searchLabel', {
     defaultMessage: 'Search',
   }),
+  'cti console': i18n.translate('advancedSettings.categoryNames.ctiConsoleLabel', {
+    defaultMessage: 'CTI console',
+  }),
   securitySolution: i18n.translate('advancedSettings.categoryNames.securitySolutionLabel', {
     defaultMessage: 'Security Solution',
   }),

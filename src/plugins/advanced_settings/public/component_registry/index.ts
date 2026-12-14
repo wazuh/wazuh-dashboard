@@ -28,4 +28,4 @@
  * under the License.
  */
 
-export { ComponentRegistry } from './component_registry';
+export { ComponentRegistry, CategorySection } from './component_registry';

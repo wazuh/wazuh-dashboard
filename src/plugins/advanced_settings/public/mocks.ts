@@ -32,13 +32,15 @@ import { ComponentRegistry } from './component_registry';
 
 const register = jest.fn();
 const get = jest.fn();
+const registerCategorySection = jest.fn();
+const getCategorySections = jest.fn(() => []);
 const componentType = ComponentRegistry.componentType;
 
 export const advancedSettingsMock = {
   createSetupContract() {
-    return { component: { register, componentType } };
+    return { component: { register, registerCategorySection, componentType } };
   },
   createStartContract() {
-    return { component: { get, componentType } };
+    return { component: { get, getCategorySections, componentType } };
   },
 };

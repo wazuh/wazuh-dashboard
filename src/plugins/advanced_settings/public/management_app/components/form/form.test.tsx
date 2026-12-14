@@ -384,4 +384,45 @@ describe('Form', () => {
 
     expect(save).toHaveBeenCalledWith({ 'general:test:array': ['test1', 'test2'] });
   });
+
+  describe('category sections', () => {
+    const SectionContent = () => <div data-test-subj="customSection">custom</div>;
+    const componentRegistry = {
+      componentType: {},
+      get: jest.fn(),
+      getCategorySections: (category?: string) =>
+        [{ id: 'custom', category: 'custom category', component: SectionContent }].filter(
+          (section) => category === undefined || section.category === category
+        ),
+    } as any;
+    const renderForm = (isFiltering: boolean) =>
+      mountWithI18nProvider(
+        <Form
+          settings={settings}
+          visibleSettings={settings}
+          categories={[...categories, 'custom category']}
+          categoryCounts={categoryCounts}
+          componentRegistry={componentRegistry}
+          isFiltering={isFiltering}
+          clearQuery={clearQuery}
+          save={save}
+          showNoResultsMessage={true}
+          enableSaving={false}
+          toasts={{} as any}
+          dockLinks={{} as any}
+        />
+      );
+
+    it('should render the sections of a category that has no settings', () => {
+      const wrapper = renderForm(false);
+
+      expect(findTestSubject(wrapper, 'customSection').exists()).toBe(true);
+    });
+
+    it('should hide a category that only has sections while searching', () => {
+      const wrapper = renderForm(true);
+
+      expect(findTestSubject(wrapper, 'customSection').exists()).toBe(false);
+    });
+  });
 });

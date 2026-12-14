@@ -50,6 +50,7 @@ exports[`AdvancedSettings should render normally when use updated UX 1`] = `
         "PAGE_TITLE_COMPONENT": "advanced_settings_page_title",
       },
       "get": [Function],
+      "getCategorySections": [Function],
     }
   }
   dockLinks={
@@ -721,6 +722,17 @@ exports[`AdvancedSettings should render normally when use updated UX 1`] = `
         }
       }
       clearQuery={[Function]}
+      componentRegistry={
+        Object {
+          "componentType": Object {
+            "PAGE_FOOTER_COMPONENT": "advanced_settings_page_footer",
+            "PAGE_SUBTITLE_COMPONENT": "advanced_settings_page_subtitle",
+            "PAGE_TITLE_COMPONENT": "advanced_settings_page_title",
+          },
+          "get": [Function],
+          "getCategorySections": [Function],
+        }
+      }
       dockLinks={
         Object {
           "noDocumentation": Object {
@@ -1098,6 +1110,7 @@ exports[`AdvancedSettings should render normally when use updated UX 1`] = `
         }
       }
       enableSaving={false}
+      isFiltering={true}
       save={[Function]}
       settings={
         Object {

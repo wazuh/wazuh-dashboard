@@ -46,6 +46,20 @@ const componentType: { [key: string]: Id } = {
 
 type RegistryComponent = ComponentType<Record<string, any> | undefined>;
 
+/**
+ * A block of custom content rendered at the end of a category of the page, after its
+ * settings. `category` is the category key the settings use (the first item of the
+ * `category` of the ui settings definition). A category that has no settings is still shown
+ * when a section targets it.
+ */
+export interface CategorySection {
+  id: string;
+  category: string;
+  /** Position among the sections of the same category, lower first. Defaults to 0. */
+  order?: number;
+  component: ComponentType<{}>;
+}
+
 export class ComponentRegistry {
   static readonly componentType = componentType;
   static readonly defaultRegistry: Record<Id, RegistryComponent> = {
@@ -55,6 +69,7 @@ export class ComponentRegistry {
   };
 
   registry: { [key in Id]?: RegistryComponent } = {};
+  private categorySections: CategorySection[] = [];
 
   /**
    * Attempts to register the provided component, with the ability to optionally allow
@@ -90,13 +105,37 @@ export class ComponentRegistry {
     return this.registry[id] || ComponentRegistry.defaultRegistry[id];
   }
 
+  /**
+   * Registers a section that is rendered at the end of a category of the page.
+   * The id must be unique: registering it twice throws.
+   */
+  private registerCategorySection(section: CategorySection) {
+    if (this.categorySections.some(({ id }) => id === section.id)) {
+      throw new Error(`Category section with id ${section.id} is already registered.`);
+    }
+
+    this.categorySections.push(section);
+  }
+
+  /**
+   * Retrieves the registered sections. Without `category` it returns all of them. They are
+   * sorted by `order`, keeping the registration order for equal values.
+   */
+  private getCategorySections(category?: string): CategorySection[] {
+    return this.categorySections
+      .filter((section) => category === undefined || section.category === category)
+      .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+  }
+
   setup = {
     componentType: ComponentRegistry.componentType,
     register: this.register.bind(this),
+    registerCategorySection: this.registerCategorySection.bind(this),
   };
 
   start = {
     componentType: ComponentRegistry.componentType,
     get: this.get.bind(this),
+    getCategorySections: this.getCategorySections.bind(this),
   };
 }
