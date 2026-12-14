@@ -73,4 +73,23 @@ describe('toCsv', () => {
       '"name.keyword: Descending",Count,"Count percentages"\r\nAlice,3,"60%"\r\nAnthony,1,"20%"\r\nTimmy,1,"20%"\r\n'
     );
   });
+
+  // Wazuh: neutralize spreadsheet formulae in the exported cells
+  it('should neutralize formula cells but keep numbers and the header', () => {
+    const values = ['=1+1', '-2+3', '\uFF20a', '-5', '+1.5', 'a=1', -5];
+    const formulaColumns = values.map((_value, index) => ({
+      id: `col-${index}`,
+      title: `@col${index}`,
+      formatter: defaultFormatter,
+    })) as FormattedColumn[];
+    const row = Object.fromEntries(values.map((value, index) => [`col-${index}`, value]));
+    const result = toCsv(true, {
+      rows: [row],
+      columns: formulaColumns,
+      uiSettings: { get: (key: string) => (key === 'csv:separator' ? ';' : false) },
+    } as any);
+    expect(result).toEqual(
+      `@col0;@col1;@col2;@col3;@col4;@col5;@col6\r\n'=1+1;'-2+3;'\uFF20a;-5;+1.5;a=1;-5\r\n`
+    );
+  });
 });

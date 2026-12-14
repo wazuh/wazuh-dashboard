@@ -37,6 +37,18 @@ import { FormattedColumn } from '../types';
 
 const nonAlphaNumRE = /[^a-zA-Z0-9]/;
 const allDoubleQuoteRE = /"/g;
+// Wazuh: a CSV cell that a spreadsheet would evaluate as a formula starts with `=`, `+`, `-`, `@`,
+// a tab, a carriage return, or the fullwidth `＝`, `＋`, `－`, `＠`. Plain numbers such as `-5` are
+// kept as they are. Keep it in sync with the other CSV writers (discover, inspector,
+// vis_type_table), which share the trigger characters of the plugins repo helper
+// `neutralize-csv-formula.ts`.
+const CSV_FORMULA_REGEX = /^[=+\-@\t\r\uFF1D\uFF0B\uFF0D\uFF20]/;
+const PLAIN_NUMBER_REGEX = /^[+-]?(?:\d+(?:[.,]\d+)*|[.,]\d+)(?:e[+-]?\d+)?%?$/i;
+
+const neutralizeCsvFormula = (value: unknown) =>
+  typeof value === 'string' && CSV_FORMULA_REGEX.test(value) && !PLAIN_NUMBER_REGEX.test(value)
+    ? `'${value}`
+    : value;
 
 interface CSVDataProps {
   filename?: string;
@@ -63,8 +75,10 @@ export const toCsv = function (formatted: boolean, { rows, columns, uiSettings }
     const rowArray = [];
     for (const col of columns) {
       const value = row[col.id];
-      const formattedValue =
-        formatted && col.formatter ? escape(col.formatter.convert(value)) : escape(value);
+      // Wazuh: neutralize spreadsheet formulae in the exported cells, not in the header
+      const formattedValue = escape(
+        neutralizeCsvFormula(formatted && col.formatter ? col.formatter.convert(value) : value)
+      );
       rowArray.push(formattedValue);
     }
     csvRows = [...csvRows, rowArray];

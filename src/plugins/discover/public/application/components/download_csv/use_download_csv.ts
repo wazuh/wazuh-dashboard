@@ -20,6 +20,19 @@ import { IndexPattern, UI_SETTINGS } from '../../../../../data/common';
 import { getServices } from '../../../opensearch_dashboards_services';
 import { DOC_HIDE_TIME_COLUMN_SETTING } from '../../../../common';
 
+// Wazuh: a CSV cell that a spreadsheet would evaluate as a formula starts with `=`, `+`, `-`, `@`,
+// a tab, a carriage return, or the fullwidth `＝`, `＋`, `－`, `＠`. Plain numbers such as `-5` are
+// kept as they are. Keep it in sync with the other CSV writers (discover, inspector,
+// vis_type_table), which share the trigger characters of the plugins repo helper
+// `neutralize-csv-formula.ts`.
+const CSV_FORMULA_REGEX = /^[=+\-@\t\r\uFF1D\uFF0B\uFF0D\uFF20]/;
+const PLAIN_NUMBER_REGEX = /^[+-]?(?:\d+(?:[.,]\d+)*|[.,]\d+)(?:e[+-]?\d+)?%?$/i;
+
+const neutralizeCsvFormula = (value: unknown) =>
+  typeof value === 'string' && CSV_FORMULA_REGEX.test(value) && !PLAIN_NUMBER_REGEX.test(value)
+    ? `'${value}`
+    : value;
+
 export interface UseDiscoverDownloadCsvProps {
   hits?: number;
   rows: OpenSearchSearchHit[];
@@ -97,9 +110,10 @@ export const useDiscoverDownloadCsv = ({
         const size = Math.min(hits || 0, maxCsvRows);
         rowsToDownload = await fetchForMaxCsvOption(size);
       }
-      const csvRowData = rowsToDownload.map(
-        formatRowsForCsv({ displayedColumnNames, indexPattern })
-      );
+      const csvRowData = rowsToDownload
+        .map(formatRowsForCsv({ displayedColumnNames, indexPattern }))
+        // Wazuh: neutralize spreadsheet formulae in the exported cells, not in the header
+        .map((row) => row.map(neutralizeCsvFormula));
       const csvData = unparse(
         { fields: displayedColumnNames, data: csvRowData },
         {
