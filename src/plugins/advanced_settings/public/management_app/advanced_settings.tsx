@@ -45,7 +45,7 @@ import {
 } from '../../../../core/public/';
 import { ComponentRegistry } from '../';
 
-import { getAriaName, toEditableConfig, DEFAULT_CATEGORY } from './lib';
+import { getAriaName, getCategoryName, toEditableConfig, DEFAULT_CATEGORY } from './lib';
 
 import { FieldSetting, SettingsChanges } from './types';
 import { NavigationPublicPluginStart } from '../../../../plugins/navigation/public';
@@ -257,6 +257,45 @@ export class AdvancedSettingsComponent extends Component<
     return Promise.all(arr);
   };
 
+  /**
+   * Categories that have no settings, only registered sections, and that the query does not
+   * rule out: a category filter keeps only its own, and the search terms must match the
+   * category name or the text the sections declare.
+   */
+  getSectionOnlyCategories(query: Query): string[] {
+    // Every value the query asks for, whether it is one clause or an OR group of them.
+    const clauses = query.ast.getFieldClauses('category') ?? [];
+    const selected = clauses
+      .filter(({ match }) => match === 'must')
+      .flatMap(({ value }) => ([] as unknown[]).concat(value));
+    const filtersByCategory = clauses.length > 0;
+    const terms = query.ast.getTermClauses();
+
+    return this.categories.filter((category) => {
+      if (this.categoryCounts[category] || (filtersByCategory && !selected.includes(category))) {
+        return false;
+      }
+
+      if (!terms.length) {
+        return true;
+      }
+
+      const text = [
+        getCategoryName(category),
+        ...this.props.componentRegistry
+          .getCategorySections(category)
+          .map(({ searchText }) => searchText ?? ''),
+      ]
+        .join(' ')
+        .toLowerCase();
+
+      return terms.every(({ value, match }) => {
+        const found = text.includes(String(value).toLowerCase());
+        return match === 'must_not' ? !found : found;
+      });
+    });
+  }
+
   render() {
     const { filteredSettings, query, footerQueryMatched } = this.state;
     const componentRegistry = this.props.componentRegistry;
@@ -319,7 +358,7 @@ export class AdvancedSettingsComponent extends Component<
           categories={this.categories}
           categoryCounts={this.categoryCounts}
           componentRegistry={this.props.componentRegistry}
-          isFiltering={Boolean(query.text)}
+          sectionOnlyCategories={this.getSectionOnlyCategories(query)}
           clearQuery={this.clearQuery}
           save={this.saveConfig}
           showNoResultsMessage={!footerQueryMatched}

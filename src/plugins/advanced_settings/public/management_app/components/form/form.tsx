@@ -65,8 +65,8 @@ interface FormProps {
   categoryCounts: Record<string, number>;
   /** Source of the custom sections rendered at the end of a category. */
   componentRegistry?: ComponentRegistry['start'];
-  /** A search is active: categories that only have custom sections are hidden. */
-  isFiltering?: boolean;
+  /** Categories without settings, only with custom sections, that the current search keeps. */
+  sectionOnlyCategories?: Category[];
   clearQuery: () => void;
   save: (changes: SettingsChanges) => Promise<boolean[]>;
   showNoResultsMessage: boolean;
@@ -422,7 +422,7 @@ export class Form extends PureComponent<FormProps> {
       categoryCounts,
       clearQuery,
       componentRegistry,
-      isFiltering,
+      sectionOnlyCategories = [],
     } = this.props;
     const currentCategories: Category[] = [];
     const hasUnsavedChanges = !isEmpty(unsavedChanges);
@@ -431,11 +431,10 @@ export class Form extends PureComponent<FormProps> {
       if (visibleSettings[category] && visibleSettings[category].length) {
         currentCategories.push(category);
       } else if (
-        !isFiltering &&
-        !categoryCounts[category] &&
+        sectionOnlyCategories.includes(category) &&
         componentRegistry?.getCategorySections(category).length
       ) {
-        // Only custom sections: shown while no search narrows the page.
+        // Only custom sections: shown while the search does not rule the category out.
         currentCategories.push(category);
       }
     });

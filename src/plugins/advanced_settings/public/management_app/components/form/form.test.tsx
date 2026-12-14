@@ -395,7 +395,7 @@ describe('Form', () => {
           (section) => category === undefined || section.category === category
         ),
     } as any;
-    const renderForm = (isFiltering: boolean) =>
+    const renderForm = (sectionOnlyCategories: string[]) =>
       mountWithI18nProvider(
         <Form
           settings={settings}
@@ -403,7 +403,7 @@ describe('Form', () => {
           categories={[...categories, 'custom category']}
           categoryCounts={categoryCounts}
           componentRegistry={componentRegistry}
-          isFiltering={isFiltering}
+          sectionOnlyCategories={sectionOnlyCategories}
           clearQuery={clearQuery}
           save={save}
           showNoResultsMessage={true}
@@ -414,13 +414,13 @@ describe('Form', () => {
       );
 
     it('should render the sections of a category that has no settings', () => {
-      const wrapper = renderForm(false);
+      const wrapper = renderForm(['custom category']);
 
       expect(findTestSubject(wrapper, 'customSection').exists()).toBe(true);
     });
 
-    it('should hide a category that only has sections while searching', () => {
-      const wrapper = renderForm(true);
+    it('should hide a category that only has sections when the search rules it out', () => {
+      const wrapper = renderForm([]);
 
       expect(findTestSubject(wrapper, 'customSection').exists()).toBe(false);
     });

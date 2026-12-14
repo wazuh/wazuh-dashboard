@@ -57,6 +57,11 @@ export interface CategorySection {
   category: string;
   /** Position among the sections of the same category, lower first. Defaults to 0. */
   order?: number;
+  /**
+   * Text a search matches, as it does the name and description of a setting: the labels the
+   * section shows. Without it, a text search hides the category.
+   */
+  searchText?: string;
   component: ComponentType<{}>;
 }
 

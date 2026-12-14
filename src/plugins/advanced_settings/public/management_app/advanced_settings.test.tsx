@@ -28,7 +28,8 @@
  * under the License.
  */
 
-import React from 'react';
+import React, { act } from 'react';
+import { Query } from '@elastic/eui';
 import { Observable } from 'rxjs';
 import { ReactWrapper } from 'enzyme';
 import { mountWithI18nProvider } from 'test_utils/enzyme_helpers';
@@ -358,5 +359,78 @@ describe('AdvancedSettings', () => {
       />
     );
     expect(component).toMatchSnapshot();
+  });
+
+  describe('category sections', () => {
+    // The query comes from the search bar, as when a user picks a category or types.
+    const renderWithSection = async (queryText: string) => {
+      const registry = new ComponentRegistry();
+      registry.setup.registerCategorySection({
+        id: 'custom',
+        category: 'custom category',
+        searchText: 'Local registration Clear it',
+        component: () => <div data-test-subj="customSection">custom</div>,
+      });
+
+      const wrapper = mountWithI18nProvider(
+        <AdvancedSettingsComponent
+          queryText=""
+          enableSaving={true}
+          toasts={notificationServiceMock.createStartContract().toasts}
+          dockLinks={docLinksServiceMock.createStartContract().links}
+          uiSettings={mockConfig().core.uiSettings}
+          componentRegistry={registry.start}
+          useUpdatedUX={false}
+          navigationUI={navigationUI}
+          application={applicationMock}
+        />
+      );
+
+      act(() => {
+        (wrapper
+          .find(AdvancedSettingsComponent)
+          .instance() as AdvancedSettingsComponent).onQueryChange({
+          query: Query.parse(queryText),
+        });
+      });
+      wrapper.update();
+
+      return wrapper;
+    };
+
+    const hasSection = async (queryText: string) => {
+      const wrapper = await renderWithSection(queryText);
+      return Boolean(wrapper.getDOMNode().querySelector('[data-test-subj="customSection"]'));
+    };
+
+    it('should show the section of a category without settings', async () => {
+      expect(await hasSection('')).toBe(true);
+    });
+
+    it('should show it when the search filters by that category', async () => {
+      expect(await hasSection('category:("custom category")')).toBe(true);
+    });
+
+    it('should hide it when the search filters by another category', async () => {
+      expect(await hasSection('category:(general)')).toBe(false);
+    });
+
+    it('should hide it when a text term matches nothing in it', async () => {
+      expect(await hasSection('dateFormat')).toBe(false);
+    });
+
+    it('should show it when the text terms match its search text', async () => {
+      expect(await hasSection('registration')).toBe(true);
+      expect(await hasSection('local clear')).toBe(true);
+    });
+
+    it('should show it when a text term matches the category name', async () => {
+      expect(await hasSection('custom')).toBe(true);
+    });
+
+    it('should hide it when a term is excluded or only part of the terms match', async () => {
+      expect(await hasSection('-registration')).toBe(false);
+      expect(await hasSection('registration dateFormat')).toBe(false);
+    });
   });
 });
