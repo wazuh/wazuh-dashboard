@@ -57,6 +57,17 @@ export const ChecksTable: FunctionComponent<ChecksTableProps> = ({ checks }) => 
     }
   };
 
+  const getRowProps = (item: TaskInfo) => ({
+    'data-test-subj': `row-${item.name}`,
+    onClick: () => {
+      // Selecting text of a row (to copy it) must not open the flyout
+      if (window.getSelection()?.toString()) {
+        return;
+      }
+      openFlyout(item);
+    },
+  });
+
   const onChangeQuery = ({ query: searchQuery }) => {
     setQuery(searchQuery);
   };
@@ -140,6 +151,7 @@ export const ChecksTable: FunctionComponent<ChecksTableProps> = ({ checks }) => 
         items={filteredChecks}
         tableLayout="fixed"
         cellProps={getCellProps}
+        rowProps={getRowProps}
       />
       {flyoutVisible && check && (
         <CheckFlyout
