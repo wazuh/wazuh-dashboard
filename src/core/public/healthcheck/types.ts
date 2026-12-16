@@ -28,12 +28,20 @@ export interface HealthCheckDescription {
 }
 
 export interface HealthCheckServiceSetup {
-  status$: BehaviorSubject<{ status: TaskInfo['result']; checks: TaskInfo[] }>;
+  status$: BehaviorSubject<{
+    status: TaskInfo['result'];
+    checks: TaskInfo[];
+    nextScheduledRunAt?: string | null;
+  }>;
   describe: (name: string, description: HealthCheckDescription) => void;
 }
 
 export interface HealthCheckServiceStart {
-  status$: BehaviorSubject<{ status: TaskInfo['result']; checks: TaskInfo[] }>;
+  status$: BehaviorSubject<{
+    status: TaskInfo['result'];
+    checks: TaskInfo[];
+    nextScheduledRunAt?: string | null;
+  }>;
   client: {
     internal: {
       fetch: (

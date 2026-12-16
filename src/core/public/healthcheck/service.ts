@@ -19,6 +19,7 @@ export function mergeArraysOfByProp<T>(arr1: T[], arr2: T[], prop: string) {
 export interface HealthCheckStatus {
   status: TaskInfo['result'];
   checks: TaskInfo[];
+  nextScheduledRunAt?: string | null;
 }
 export class HealthcheckService {
   status$: BehaviorSubject<HealthCheckStatus> = new BehaviorSubject({
@@ -59,7 +60,10 @@ export class HealthcheckService {
                 query,
                 asSystemRequest: options?.asSystemRequest,
               });
-              const nextState = this.generateNextState({ checks: response.tasks });
+              const nextState = this.generateNextState({
+                checks: response.tasks,
+                nextScheduledRunAt: response.nextScheduledRunAt,
+              });
               status$.next(nextState);
               return nextState;
             } catch (error) {
@@ -89,6 +93,7 @@ export class HealthcheckService {
                   response.tasks,
                   'name'
                 ),
+                nextScheduledRunAt: response.nextScheduledRunAt,
               });
 
               // Update the observer with the merge of results
@@ -144,9 +149,19 @@ export class HealthcheckService {
     return TASK.RUN_RESULT.GREEN;
   }
 
-  generateNextState({ checks }: { checks: HealthCheckStatus['checks'] }): HealthCheckStatus {
+  generateNextState({
+    checks,
+    nextScheduledRunAt,
+  }: {
+    checks: HealthCheckStatus['checks'];
+    nextScheduledRunAt?: HealthCheckStatus['nextScheduledRunAt'];
+  }): HealthCheckStatus {
     const status = this.computeOverallStatus(checks);
-    return { status, checks: this.sortByProp(checks, 'name') };
+    return {
+      status,
+      checks: this.sortByProp(checks, 'name'),
+      ...(nextScheduledRunAt !== undefined ? { nextScheduledRunAt } : {}),
+    };
   }
 
   private sortByProp(arr: any[], prop: string, ascending = true) {

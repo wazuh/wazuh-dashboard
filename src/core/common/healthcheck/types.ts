@@ -67,4 +67,6 @@ export type HealthCheckConfig = Omit<HealthCheckConfigDefinition, 'retries_delay
 export interface HealthCheckStatus {
   status: 'green' | 'yellow' | 'red' | 'gray';
   checks: TaskInfo[];
+  /** ISO date of the next scheduled run of the checks, null when there is no schedule. */
+  nextScheduledRunAt?: string | null;
 }

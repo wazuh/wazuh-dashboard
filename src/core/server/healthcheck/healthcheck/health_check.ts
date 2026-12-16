@@ -301,6 +301,12 @@ export class HealthCheck extends TaskManager {
     return subscription;
   }
 
+  /** ISO date of the next scheduled run, or null when there is no schedule. */
+  getNextScheduledRunAt(): string | null {
+    const nextRunAt = this.scheduled?.nextRunAt;
+    return nextRunAt ? new Date(nextRunAt).toISOString() : null;
+  }
+
   getConfig(): HealthCheckConfig {
     return {
       enabled: this._enabled,

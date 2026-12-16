@@ -175,6 +175,12 @@ describe('Ready server healthcheck routes', () => {
     });
   });
 
+  it('returns no next scheduled run while nothing is scheduled', async () => {
+    const body = await getTasks();
+
+    expect(body.nextScheduledRunAt).toBeNull();
+  });
+
   it('returns a requested task without its data', async () => {
     const body = await getTasks({ name: 'ok-task' });
 
