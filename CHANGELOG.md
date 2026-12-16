@@ -8,6 +8,10 @@ All notable changes to the Wazuh app project will be documented in this file.
 
 - Support for Wazuh 4.14.13
 
+### Changed
+
+- Set the `Secure` attribute on the session cookie in the default `opensearch_dashboards.yml`, as the installation assistant does [#1861](https://github.com/wazuh/wazuh-dashboard/issues/1861)
+
 ### Fixed
 
 - Fixed an upgrade overwriting a modified `node.options` (RPM) or leaving out the Node.js options the dashboard needs (DEB) [#1747](https://github.com/wazuh/wazuh-dashboard/issues/1747)
