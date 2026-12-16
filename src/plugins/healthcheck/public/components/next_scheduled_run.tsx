@@ -4,7 +4,7 @@
  */
 
 import React, { useState } from 'react';
-import { EuiText } from '@elastic/eui';
+import { EuiBadge, EuiToolTip } from '@elastic/eui';
 import { FormattedMessage } from '@osd/i18n/react';
 import moment from 'moment';
 import { useInterval } from 'react-use';
@@ -27,44 +27,24 @@ export const NextScheduledRun = ({ nextScheduledRunAt, formatDate }: NextSchedul
   const isPast = moment(nextScheduledRunAt).isBefore(moment());
 
   return (
-    <div
-      data-test-subj="healthcheck-next-scheduled-run"
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'flex-end',
-        whiteSpace: 'nowrap',
-        paddingRight: 12,
-        marginRight: 4,
-        borderRight: '1px solid #D3DAE6',
-      }}
-    >
-      <EuiText size="xs" color="subdued">
-        <FormattedMessage
-          id="healthcheck.nextScheduledRun.label"
-          defaultMessage="Next scheduled run"
-        />
-      </EuiText>
-      <EuiText size="s">
-        <strong>
+    <EuiToolTip position="bottom" content={formatDate(nextScheduledRunAt)}>
+      {/* Focusable so the date is also shown to keyboard users */}
+      <span tabIndex={0} data-test-subj="healthcheck-next-scheduled-run">
+        <EuiBadge color="hollow" iconType="clock">
           {isPast ? (
             <FormattedMessage
               id="healthcheck.nextScheduledRun.running"
-              defaultMessage="in progress · {date}"
-              values={{ date: formatDate(nextScheduledRunAt) }}
+              defaultMessage="The scheduled run is in progress"
             />
           ) : (
             <FormattedMessage
-              id="healthcheck.nextScheduledRun.value"
-              defaultMessage="{relativeTime} · {date}"
-              values={{
-                relativeTime: moment(nextScheduledRunAt).fromNow(),
-                date: formatDate(nextScheduledRunAt),
-              }}
+              id="healthcheck.nextScheduledRun"
+              defaultMessage="Next scheduled run {relativeTime}"
+              values={{ relativeTime: moment(nextScheduledRunAt).fromNow() }}
             />
           )}
-        </strong>
-      </EuiText>
-    </div>
+        </EuiBadge>
+      </span>
+    </EuiToolTip>
   );
 };
