@@ -20,6 +20,7 @@ server.ssl.cipherSuites:
   - ECDHE-RSA-CHACHA20-POLY1305
 opensearch.ssl.certificateAuthorities: ['/etc/wazuh-dashboard/certs/indexer-ca.pem']
 uiSettings.overrides.defaultRoute: /app/wz-home
+opensearch_security.cookie.secure: true
 # Session expiration settings
 opensearch_security.session.ttl: 900000
 opensearch_security.session.keepalive: true
