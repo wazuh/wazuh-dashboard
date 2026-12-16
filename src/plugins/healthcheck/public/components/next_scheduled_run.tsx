@@ -27,30 +27,44 @@ export const NextScheduledRun = ({ nextScheduledRunAt, formatDate }: NextSchedul
   const isPast = moment(nextScheduledRunAt).isBefore(moment());
 
   return (
-    <EuiText
-      size="xs"
-      color="subdued"
-      textAlign="right"
+    <div
       data-test-subj="healthcheck-next-scheduled-run"
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'flex-end',
+        whiteSpace: 'nowrap',
+        paddingRight: 12,
+        marginRight: 4,
+        borderRight: '1px solid #D3DAE6',
+      }}
     >
-      <p style={{ whiteSpace: 'nowrap' }}>
-        {isPast ? (
-          <FormattedMessage
-            id="healthcheck.nextScheduledRun.running"
-            defaultMessage="The scheduled run is in progress ({date})."
-            values={{ date: formatDate(nextScheduledRunAt) }}
-          />
-        ) : (
-          <FormattedMessage
-            id="healthcheck.nextScheduledRun"
-            defaultMessage="Next scheduled run {relativeTime} ({date})."
-            values={{
-              relativeTime: moment(nextScheduledRunAt).fromNow(),
-              date: formatDate(nextScheduledRunAt),
-            }}
-          />
-        )}
-      </p>
-    </EuiText>
+      <EuiText size="xs" color="subdued">
+        <FormattedMessage
+          id="healthcheck.nextScheduledRun.label"
+          defaultMessage="Next scheduled run"
+        />
+      </EuiText>
+      <EuiText size="s">
+        <strong>
+          {isPast ? (
+            <FormattedMessage
+              id="healthcheck.nextScheduledRun.running"
+              defaultMessage="in progress · {date}"
+              values={{ date: formatDate(nextScheduledRunAt) }}
+            />
+          ) : (
+            <FormattedMessage
+              id="healthcheck.nextScheduledRun.value"
+              defaultMessage="{relativeTime} · {date}"
+              values={{
+                relativeTime: moment(nextScheduledRunAt).fromNow(),
+                date: formatDate(nextScheduledRunAt),
+              }}
+            />
+          )}
+        </strong>
+      </EuiText>
+    </div>
   );
 };

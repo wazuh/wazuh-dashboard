@@ -81,6 +81,12 @@ export const HealthCheckContent = () => {
         <EuiFlexItem grow={false}>
           <EuiFlexGroup gutterSize="xs" responsive={false} alignItems="center">
             <EuiFlexItem grow={false}>
+              <NextScheduledRun
+                nextScheduledRunAt={nextScheduledRunAt}
+                formatDate={(date) => formatDate(core.uiSettings, date)}
+              />
+            </EuiFlexItem>
+            <EuiFlexItem grow={false}>
               <ButtonExportHealthCheck data={{ status, checks }} />
             </EuiFlexItem>
             <EuiFlexItem grow={false}>
@@ -101,29 +107,14 @@ export const HealthCheckContent = () => {
           </EuiFlexGroup>
         </EuiFlexItem>
       </EuiFlexGroup>
-      <EuiFlexGroup
-        gutterSize="m"
-        justifyContent="spaceBetween"
-        alignItems="flexStart"
-        responsive={false}
-      >
-        <EuiFlexItem>
-          <EuiText size="s" color="subdued">
-            <p>
-              <FormattedMessage
-                id="healthcheck.intro"
-                defaultMessage="These checks cover what the dashboard needs to work: its connection to the server API, the manager certificates, and the objects it creates in the indexer. They do not report the overall health of the manager or the indexer."
-              />
-            </p>
-          </EuiText>
-        </EuiFlexItem>
-        <EuiFlexItem grow={false}>
-          <NextScheduledRun
-            nextScheduledRunAt={nextScheduledRunAt}
-            formatDate={(date) => formatDate(core.uiSettings, date)}
+      <EuiText size="s" color="subdued">
+        <p>
+          <FormattedMessage
+            id="healthcheck.intro"
+            defaultMessage="These checks cover what the dashboard needs to work: its connection to the server API, the manager certificates, and the objects it creates in the indexer. They do not report the overall health of the manager or the indexer."
           />
-        </EuiFlexItem>
-      </EuiFlexGroup>
+        </p>
+      </EuiText>
       <EuiHorizontalRule margin="xs" />
       <ChecksTable checks={checks} />
     </div>

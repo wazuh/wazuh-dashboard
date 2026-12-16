@@ -28,17 +28,15 @@ describe('NextScheduledRun', () => {
     const next = new Date(Date.now() + 2 * 60 * 1000 + 5000).toISOString();
     const { getByTestId } = renderComponent(next);
 
-    expect(getByTestId('healthcheck-next-scheduled-run')).toHaveTextContent(
-      `Next scheduled run in 2 minutes (at ${next}).`
-    );
+    const element = getByTestId('healthcheck-next-scheduled-run');
+    expect(element).toHaveTextContent('Next scheduled run');
+    expect(element).toHaveTextContent(`in 2 minutes · at ${next}`);
   });
 
   it('says that the run is in progress when the next run date is past', () => {
     const past = new Date(Date.now() - 10 * 1000).toISOString();
     const { getByTestId } = renderComponent(past);
 
-    expect(getByTestId('healthcheck-next-scheduled-run')).toHaveTextContent(
-      'The scheduled run is in progress'
-    );
+    expect(getByTestId('healthcheck-next-scheduled-run')).toHaveTextContent('in progress · at ');
   });
 });
