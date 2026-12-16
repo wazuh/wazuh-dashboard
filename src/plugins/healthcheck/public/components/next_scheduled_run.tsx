@@ -27,8 +27,13 @@ export const NextScheduledRun = ({ nextScheduledRunAt, formatDate }: NextSchedul
   const isPast = moment(nextScheduledRunAt).isBefore(moment());
 
   return (
-    <EuiText size="xs" color="subdued" data-test-subj="healthcheck-next-scheduled-run">
-      <p>
+    <EuiText
+      size="xs"
+      color="subdued"
+      textAlign="right"
+      data-test-subj="healthcheck-next-scheduled-run"
+    >
+      <p style={{ whiteSpace: 'nowrap' }}>
         {isPast ? (
           <FormattedMessage
             id="healthcheck.nextScheduledRun.running"

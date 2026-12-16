@@ -101,18 +101,29 @@ export const HealthCheckContent = () => {
           </EuiFlexGroup>
         </EuiFlexItem>
       </EuiFlexGroup>
-      <EuiText size="s" color="subdued">
-        <p>
-          <FormattedMessage
-            id="healthcheck.intro"
-            defaultMessage="These checks cover what the dashboard needs to work: its connection to the server API, the manager certificates, and the objects it creates in the indexer. They do not report the overall health of the manager or the indexer."
+      <EuiFlexGroup
+        gutterSize="m"
+        justifyContent="spaceBetween"
+        alignItems="flexStart"
+        responsive={false}
+      >
+        <EuiFlexItem>
+          <EuiText size="s" color="subdued">
+            <p>
+              <FormattedMessage
+                id="healthcheck.intro"
+                defaultMessage="These checks cover what the dashboard needs to work: its connection to the server API, the manager certificates, and the objects it creates in the indexer. They do not report the overall health of the manager or the indexer."
+              />
+            </p>
+          </EuiText>
+        </EuiFlexItem>
+        <EuiFlexItem grow={false}>
+          <NextScheduledRun
+            nextScheduledRunAt={nextScheduledRunAt}
+            formatDate={(date) => formatDate(core.uiSettings, date)}
           />
-        </p>
-      </EuiText>
-      <NextScheduledRun
-        nextScheduledRunAt={nextScheduledRunAt}
-        formatDate={(date) => formatDate(core.uiSettings, date)}
-      />
+        </EuiFlexItem>
+      </EuiFlexGroup>
       <EuiHorizontalRule margin="xs" />
       <ChecksTable checks={checks} />
     </div>
