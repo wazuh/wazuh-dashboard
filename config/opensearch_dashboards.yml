@@ -101,8 +101,11 @@
 #  - TLS_CHACHA20_POLY1305_SHA256
 #  - TLS_AES_128_GCM_SHA256
 #  - ECDHE-ECDSA-AES256-GCM-SHA384
+#  - ECDHE-RSA-AES256-GCM-SHA384
 #  - ECDHE-ECDSA-CHACHA20-POLY1305
+#  - ECDHE-RSA-CHACHA20-POLY1305
 #  - ECDHE-ECDSA-AES128-GCM-SHA256
+#  - ECDHE-RSA-AES128-GCM-SHA256
 
 # Time in milliseconds to wait for OpenSearch to respond to pings. Defaults to the value of
 # the opensearch.requestTimeout setting.
