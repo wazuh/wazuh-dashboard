@@ -74,20 +74,26 @@ export async function importSavedObjectsFromStream({
     supportedTypes,
     dataSourceId,
   });
-  const configErrors: SavedObjectsImportError[] = collectSavedObjectsResult.collectedObjects
-    .filter((obj) => obj.type === 'config')
-    .map((obj) => ({
-      error: { type: 'unsupported_type' } as SavedObjectsImportUnsupportedTypeError,
-      type: obj.type,
-      id: obj.id,
-      title: obj.id,
-      meta: { title: obj.id },
-    }));
-  if (configErrors.length > 0) {
+  const configErrors: SavedObjectsImportError[] = [];
+  collectSavedObjectsResult.collectedObjects = collectSavedObjectsResult.collectedObjects.filter(
+    (obj) => {
+      if (obj.type !== 'config') return true;
+      configErrors.push({
+        error: { type: 'unsupported_type' },
+        type: obj.type,
+        id: obj.id,
+        title: obj.id,
+        meta: { title: obj.id },
+      });
+      collectSavedObjectsResult.importIdMap.delete(`${obj.type}:${obj.id}`);
+      return false;
+    }
+  );
+  if (configErrors.length > 0 && collectSavedObjectsResult.collectedObjects.length === 0) {
     return {
       successCount: 0,
       success: false,
-      errors: configErrors,
+      errors: [...collectSavedObjectsResult.errors, ...configErrors],
     };
   }
 
@@ -109,12 +115,12 @@ export async function importSavedObjectsFromStream({
       return {
         successCount: 0,
         success: false,
-        errors: notSupportedErrors,
+        errors: [...configErrors, ...notSupportedErrors],
       };
     }
   }
 
-  errorAccumulator = [...errorAccumulator, ...collectSavedObjectsResult.errors];
+  errorAccumulator = [...collectSavedObjectsResult.errors, ...configErrors];
   /** Map of all IDs for objects that we are attempting to import; each value is empty by default */
   let importIdMap = collectSavedObjectsResult.importIdMap;
   let pendingOverwrites = new Set<string>();

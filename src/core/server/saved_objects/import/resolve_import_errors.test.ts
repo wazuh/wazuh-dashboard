@@ -538,31 +538,99 @@ describe('#importSavedObjectsFromStream', () => {
       expect(result).toEqual({ success: false, successCount: 0, errors: expectedErrors });
     });
 
-    test('early return if resolve contains config type object', async () => {
+    test('reports a config type object as unsupported and never resolves it', async () => {
       const configObj = createConfigObject();
       const options = setupOptions([
         { type: 'config', id: configObj.id, overwrite: true, replaceReferences: [] },
       ]);
-      const collectedObjects = [configObj];
-
-      const errors = [
-        {
-          type: configObj.type,
-          id: configObj.id,
-          title: configObj.id,
-          meta: { title: configObj.id },
-          error: { type: 'unsupported_type' },
-        },
-      ];
       getMockFn(collectSavedObjects).mockResolvedValue({
         errors: [],
-        collectedObjects,
+        collectedObjects: [configObj],
         importIdMap: new Map(),
       });
+
       const result = await resolveSavedObjectsImportErrors(options);
-      const expectedErrors = errors.map(({ type, id }) => expect.objectContaining({ type, id }));
-      expect(result).toEqual({ success: false, successCount: 0, errors: expectedErrors });
-      expect(createSavedObjects).not.toHaveBeenCalled();
+      expect(result).toEqual({
+        success: false,
+        successCount: 0,
+        errors: [
+          {
+            type: configObj.type,
+            id: configObj.id,
+            title: configObj.id,
+            meta: { title: configObj.id, icon: 'config-icon' },
+            overwrite: true,
+            error: { type: 'unsupported_type' },
+          },
+        ],
+      });
+      expect(validateReferences).toHaveBeenCalledWith(
+        [],
+        savedObjectsClient,
+        namespace,
+        options.retries
+      );
+      expect(checkConflicts).toHaveBeenCalledWith(expect.objectContaining({ objects: [] }));
+      for (const [params] of getMockFn(createSavedObjects).mock.calls) {
+        expect(params.objects).toEqual([]);
+      }
+    });
+
+    test('resolves the other objects when the retries also name a config type object', async () => {
+      const configObj = createConfigObject();
+      const obj = createObject();
+      const options = setupOptions([
+        { type: 'config', id: configObj.id, overwrite: true, replaceReferences: [] },
+        { type: obj.type, id: obj.id, overwrite: true, replaceReferences: [] },
+      ]);
+      getMockFn(collectSavedObjects).mockResolvedValue({
+        errors: [],
+        collectedObjects: [configObj, obj],
+        importIdMap: new Map(),
+      });
+      getMockFn(checkConflicts).mockResolvedValue({
+        errors: [],
+        filteredObjects: [obj],
+        importIdMap: new Map(),
+        pendingOverwrites: new Set(),
+      });
+      getMockFn(splitOverwrites).mockReturnValue({
+        objectsToOverwrite: [obj],
+        objectsToNotOverwrite: [],
+      });
+      getMockFn(createSavedObjects).mockResolvedValueOnce({ errors: [], createdObjects: [obj] });
+
+      const result = await resolveSavedObjectsImportErrors(options);
+      expect(validateReferences).toHaveBeenCalledWith(
+        [obj],
+        savedObjectsClient,
+        namespace,
+        options.retries
+      );
+      expect(checkConflicts).toHaveBeenCalledWith(expect.objectContaining({ objects: [obj] }));
+      expect(createSavedObjects).toHaveBeenNthCalledWith(
+        1,
+        expect.objectContaining({ objects: [obj], overwrite: true })
+      );
+      expect(result).toEqual({
+        success: false,
+        successCount: 1,
+        successResults: [
+          {
+            type: obj.type,
+            id: obj.id,
+            meta: { title: obj.attributes.title, icon: `${obj.type}-icon` },
+            overwrite: true,
+          },
+        ],
+        errors: [
+          expect.objectContaining({
+            type: 'config',
+            id: configObj.id,
+            error: { type: 'unsupported_type' },
+          }),
+        ],
+      });
     });
   });
 });
