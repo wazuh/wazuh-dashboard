@@ -69,4 +69,9 @@ export interface HealthCheckStatus {
   checks: TaskInfo[];
   /** ISO date of the next scheduled run of the checks, null when there is no schedule. */
   nextScheduledRunAt?: string | null;
+  /**
+   * Milliseconds until the next scheduled run, null when there is no schedule. Unlike the date,
+   * it does not depend on the clock of the client.
+   */
+  nextScheduledRunIn?: number | null;
 }

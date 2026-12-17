@@ -167,6 +167,12 @@ export class HealthCheck extends TaskManager {
     return;
   }
 
+  /** Milliseconds until the next scheduled run, or null when there is no schedule. */
+  getNextScheduledRunIn(): number | null {
+    const nextRunAt = this.scheduled?.nextRunAt;
+    return nextRunAt ? Math.max(0, nextRunAt - Date.now()) : null;
+  }
+
   async start(...args: any[]) {
     this._coreStartServices = args[0];
     const enabledChecks = this.filterEnabledChecks();

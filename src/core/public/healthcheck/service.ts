@@ -21,6 +21,18 @@ export interface HealthCheckStatus {
   checks: TaskInfo[];
   nextScheduledRunAt?: string | null;
 }
+/**
+ * Date of the next scheduled run on the clock of the browser. It is built from the time left
+ * reported by the server, so a browser clock that differs from the server one does not matter.
+ */
+export function toLocalNextRun(response: {
+  nextScheduledRunAt?: string | null;
+  nextScheduledRunIn?: number | null;
+}): string | null | undefined {
+  return typeof response.nextScheduledRunIn === 'number'
+    ? new Date(Date.now() + response.nextScheduledRunIn).toISOString()
+    : response.nextScheduledRunAt;
+}
 export class HealthcheckService {
   status$: BehaviorSubject<HealthCheckStatus> = new BehaviorSubject({
     status: 'gray',
@@ -62,7 +74,7 @@ export class HealthcheckService {
               });
               const nextState = this.generateNextState({
                 checks: response.tasks,
-                nextScheduledRunAt: response.nextScheduledRunAt,
+                nextScheduledRunAt: toLocalNextRun(response),
               });
               status$.next(nextState);
               return nextState;
@@ -93,7 +105,7 @@ export class HealthcheckService {
                   response.tasks,
                   'name'
                 ),
-                nextScheduledRunAt: response.nextScheduledRunAt,
+                nextScheduledRunAt: toLocalNextRun(response),
               });
 
               // Update the observer with the merge of results

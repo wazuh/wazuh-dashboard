@@ -181,15 +181,19 @@ describe('Ready server healthcheck routes', () => {
     const body = await getTasks();
 
     expect(body.nextScheduledRunAt).toBeNull();
+    expect(body.nextScheduledRunIn).toBeNull();
   });
 
   it('returns the ISO date of the next scheduled run when a schedule is started', async () => {
     const nextRun = new Date(Date.now() + 60 * 1000).toISOString();
     jest.spyOn(HealthCheck.prototype, 'getNextScheduledRunAt').mockReturnValue(nextRun);
 
+    jest.spyOn(HealthCheck.prototype, 'getNextScheduledRunIn').mockReturnValue(60000);
+
     const body = await getTasks();
 
     expect(body.nextScheduledRunAt).toBe(nextRun);
+    expect(body.nextScheduledRunIn).toBe(60000);
   });
 
   it('returns a requested task without its data', async () => {

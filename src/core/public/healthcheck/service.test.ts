@@ -103,6 +103,31 @@ describe('HealthcheckService', () => {
         asSystemRequest: true,
       });
     });
+
+    it('builds the next scheduled run on the browser clock from the time left', async () => {
+      const { http, start } = startService();
+      // The server date is 1 hour ahead of the browser clock, the time left is 5 minutes
+      http.get.mockResolvedValue({
+        tasks: [],
+        nextScheduledRunAt: new Date(Date.now() + 60 * 60 * 1000 + 5 * 60 * 1000).toISOString(),
+        nextScheduledRunIn: 5 * 60 * 1000,
+      });
+      const before = Date.now();
+
+      const { nextScheduledRunAt } = await start.client.internal.fetch();
+
+      const diff = new Date(nextScheduledRunAt as string).getTime() - before;
+      expect(diff).toBeGreaterThanOrEqual(5 * 60 * 1000);
+      expect(diff).toBeLessThan(5 * 60 * 1000 + 1000);
+    });
+
+    it('falls back to the server date without the time left', async () => {
+      const { http, start } = startService();
+      const date = new Date(Date.now() + 1000).toISOString();
+      http.get.mockResolvedValue({ tasks: [], nextScheduledRunAt: date });
+
+      expect((await start.client.internal.fetch()).nextScheduledRunAt).toBe(date);
+    });
   });
 
   it.each`
