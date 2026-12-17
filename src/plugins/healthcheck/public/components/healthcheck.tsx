@@ -22,6 +22,7 @@ import { getCore } from '../dashboards_services';
 import { ChecksTable } from './table/checks_table';
 import { NextScheduledRun } from './next_scheduled_run';
 import { formatDate } from './services/time';
+import { useRefetchWhileRunning } from './hook/use_refetch_while_running';
 import { TitleView } from './title_view';
 import { WAZUH_MAJOR, WAZUH_MINOR } from '../constants';
 import { HealthCheckErrorBoundary } from './common/error_boundary/error_boundary';
@@ -66,6 +67,9 @@ export const HealthCheckContent = () => {
     }, delay);
     return () => clearTimeout(timer);
   }, [nextScheduledRunAt, fetch]);
+
+  // A run can take longer than the single refetch above, so keep reading while checks run
+  useRefetchWhileRunning(checks, fetch);
 
   return (
     <div>
