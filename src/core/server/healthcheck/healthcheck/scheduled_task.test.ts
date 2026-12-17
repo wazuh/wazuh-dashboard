@@ -8,7 +8,7 @@ import { ScheduledIntervalTask } from './scheduled_task';
 const delayPromise = (time: number) => new Promise((res) => setTimeout(res, time));
 
 describe('ScheduledIntervalTask next run', () => {
-  beforeEach(() => jest.useFakeTimers('modern'));
+  beforeEach(() => jest.useFakeTimers());
   afterEach(() => jest.useRealTimers());
 
   it('has no next run until it starts and none after it stops', () => {

@@ -73,6 +73,20 @@ describe('ChecksTable row click', () => {
     expect(flyoutTitle(container)).toBeNull();
   });
 
+  it('closes the open row after the checks are refetched as new objects', () => {
+    const { container, getByTestId, rerender } = renderTable();
+
+    fireEvent.click(getByTestId('row-index-patterns'));
+    rerender(
+      <I18nProvider>
+        <ChecksTable checks={checks.map((check) => ({ ...check }))} />
+      </I18nProvider>
+    );
+    fireEvent.click(getByTestId('row-index-patterns'));
+
+    expect(flyoutTitle(container)).toBeNull();
+  });
+
   it('opens the flyout once when the inspect button is clicked', () => {
     const { container, getAllByLabelText } = renderTable();
 

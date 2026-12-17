@@ -14,7 +14,6 @@ import {
   EuiToolTip,
   EuiSpacer,
 } from '@elastic/eui';
-import { isEqual } from 'lodash';
 import { TaskInfo } from '../../../../../core/common/healthcheck';
 import { CheckFlyout } from './check_flyout';
 import { getCore, getHealthCheck } from '../../dashboards_services';
@@ -31,7 +30,9 @@ const initialQuery = EuiSearchBar.Query.parse(`${enabledSwitchField}:true`);
 
 export const ChecksTable: FunctionComponent<ChecksTableProps> = ({ checks }) => {
   const [flyoutVisible, setFlyoutVisible] = useState(false);
-  const [check, setCheck] = useState<TaskInfo | null>(null);
+  // Keep the name, not the object, so the flyout follows the checks after a refetch
+  const [checkName, setCheckName] = useState<string | null>(null);
+  const check = checks.find(({ name }) => name === checkName) ?? null;
   const [query, setQuery] = useState(initialQuery);
   const [filteredChecks, setFilteredChecks] = useState(checks);
 
@@ -43,22 +44,18 @@ export const ChecksTable: FunctionComponent<ChecksTableProps> = ({ checks }) => 
   }, [query, checks]);
 
   const openFlyout = (item?: TaskInfo | null) => {
-    if (!item) {
+    if (!item || item.name === checkName) {
       setFlyoutVisible(false);
-      setCheck(null);
-    }
-
-    if (isEqual(item, check)) {
-      setFlyoutVisible(false);
-      setCheck(null);
+      setCheckName(null);
     } else {
       setFlyoutVisible(true);
-      setCheck(item);
+      setCheckName(item.name);
     }
   };
 
   const getRowProps = (item: TaskInfo) => ({
     'data-test-subj': `row-${item.name}`,
+    // Mouse shortcut only: the inspect button is the keyboard equivalent
     onClick: () => {
       // Selecting text of a row (to copy it) must not open the flyout
       if (window.getSelection()?.toString()) {

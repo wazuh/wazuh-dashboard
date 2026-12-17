@@ -5,7 +5,7 @@
 
 import React, { useState } from 'react';
 import { EuiBadge, EuiToolTip } from '@elastic/eui';
-import { FormattedMessage } from '@osd/i18n/react';
+import { FormattedMessage, FormattedRelative } from '@osd/i18n/react';
 import moment from 'moment';
 import { useInterval } from 'react-use';
 
@@ -40,7 +40,7 @@ export const NextScheduledRun = ({ nextScheduledRunAt, formatDate }: NextSchedul
             <FormattedMessage
               id="healthcheck.nextScheduledRun"
               defaultMessage="Next scheduled run {relativeTime}"
-              values={{ relativeTime: moment(nextScheduledRunAt).fromNow() }}
+              values={{ relativeTime: <FormattedRelative value={nextScheduledRunAt} /> }}
             />
           )}
         </EuiBadge>
