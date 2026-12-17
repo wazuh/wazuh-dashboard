@@ -34,21 +34,14 @@ import { CoreStart } from 'opensearch-dashboards/public';
 import { CSV_SEPARATOR_SETTING, CSV_QUOTE_VALUES_SETTING } from '../../../share/public';
 import { OpenSearchDashboardsDatatable } from '../../../expressions/public';
 import { FormattedColumn } from '../types';
+// Wazuh: neutralize spreadsheet formulae in the exported cells
+import {
+  csvValueNeedsQuotes,
+  neutralizeCsvFormula,
+} from '../../../opensearch_dashboards_utils/common';
 
 const nonAlphaNumRE = /[^a-zA-Z0-9]/;
 const allDoubleQuoteRE = /"/g;
-// Wazuh: a CSV cell that a spreadsheet would evaluate as a formula starts with `=`, `+`, `-`, `@`,
-// a tab, a carriage return, or the fullwidth `＝`, `＋`, `－`, `＠`. Plain numbers such as `-5` are
-// kept as they are. Keep it in sync with the other CSV writers (discover, inspector,
-// vis_type_table), which share the trigger characters of the plugins repo helper
-// `neutralize-csv-formula.ts`.
-const CSV_FORMULA_REGEX = /^[=+\-@\t\r\uFF1D\uFF0B\uFF0D\uFF20]/;
-const PLAIN_NUMBER_REGEX = /^[+-]?(?:\d+(?:[.,]\d+)*|[.,]\d+)(?:e[+-]?\d+)?%?$/i;
-
-const neutralizeCsvFormula = (value: unknown) =>
-  typeof value === 'string' && CSV_FORMULA_REGEX.test(value) && !PLAIN_NUMBER_REGEX.test(value)
-    ? `'${value}`
-    : value;
 
 interface CSVDataProps {
   filename?: string;
@@ -61,10 +54,18 @@ export const toCsv = function (formatted: boolean, { rows, columns, uiSettings }
   const separator = uiSettings.get(CSV_SEPARATOR_SETTING);
   const quoteValues = uiSettings.get(CSV_QUOTE_VALUES_SETTING);
 
-  function escape(val: any) {
+  // Wazuh: neutralize spreadsheet formulae in the cells (not in the header) once the value is a
+  // string, and quote a value that holds the separator, a double quote or a line break even when
+  // quoteValues is off, so that it cannot open a new cell.
+  // function escape(val: any) {
+  function escape(val: any, isCell = false) {
     if (!formatted && isObject(val)) val = val.valueOf();
     val = String(val);
-    if (quoteValues && nonAlphaNumRE.test(val)) {
+    // Wazuh: neutralize spreadsheet formulae in the exported cells
+    if (isCell) val = neutralizeCsvFormula(val);
+    // Wazuh: quote a value that holds the separator, a double quote or a line break
+    // if (quoteValues && nonAlphaNumRE.test(val)) {
+    if ((quoteValues && nonAlphaNumRE.test(val)) || csvValueNeedsQuotes(val, separator)) {
       val = '"' + val.replace(allDoubleQuoteRE, '""') + '"';
     }
     return val;
@@ -79,7 +80,8 @@ export const toCsv = function (formatted: boolean, { rows, columns, uiSettings }
       // const formattedValue =
       //   formatted && col.formatter ? escape(col.formatter.convert(value)) : escape(value);
       const formattedValue = escape(
-        neutralizeCsvFormula(formatted && col.formatter ? col.formatter.convert(value) : value)
+        formatted && col.formatter ? col.formatter.convert(value) : value,
+        true
       );
       rowArray.push(formattedValue);
     }

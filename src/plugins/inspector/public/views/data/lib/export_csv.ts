@@ -32,31 +32,35 @@ import { isObject } from 'lodash';
 import { saveAs } from 'file-saver';
 
 import { DataViewColumn, DataViewRow } from '../types';
+// Wazuh: neutralize spreadsheet formulae in the exported cells
+import {
+  csvValueNeedsQuotes,
+  neutralizeCsvFormula,
+} from '../../../../../opensearch_dashboards_utils/common';
 
 const LINE_FEED_CHARACTER = '\r\n';
 const nonAlphaNumRE = /[^a-zA-Z0-9]/;
 const allDoubleQuoteRE = /"/g;
-// Wazuh: a CSV cell that a spreadsheet would evaluate as a formula starts with `=`, `+`, `-`, `@`,
-// a tab, a carriage return, or the fullwidth `＝`, `＋`, `－`, `＠`. Plain numbers such as `-5` are
-// kept as they are. Keep it in sync with the other CSV writers (discover, inspector,
-// vis_type_table), which share the trigger characters of the plugins repo helper
-// `neutralize-csv-formula.ts`.
-const CSV_FORMULA_REGEX = /^[=+\-@\t\r\uFF1D\uFF0B\uFF0D\uFF20]/;
-const PLAIN_NUMBER_REGEX = /^[+-]?(?:\d+(?:[.,]\d+)*|[.,]\d+)(?:e[+-]?\d+)?%?$/i;
 
-const neutralizeCsvFormula = (value: unknown) =>
-  typeof value === 'string' && CSV_FORMULA_REGEX.test(value) && !PLAIN_NUMBER_REGEX.test(value)
-    ? `'${value}`
-    : value;
-
-function escape(val: string, quoteValues: boolean) {
+// Wazuh: neutralize spreadsheet formulae in the cells (not in the header) once the value is a
+// string, and quote a value that holds the separator, a double quote or a line break even when
+// quoteValues is off, so that it cannot open a new cell.
+// function escape(val: string, quoteValues: boolean) {
+function escape(val: string, quoteValues: boolean, csvSeparator: string, isCell = false) {
   if (isObject(val)) {
     val = (val as any).valueOf();
   }
 
   val = String(val);
 
-  if (quoteValues && nonAlphaNumRE.test(val)) {
+  // Wazuh: neutralize spreadsheet formulae in the exported cells
+  if (isCell) {
+    val = neutralizeCsvFormula(val);
+  }
+
+  // Wazuh: quote a value that holds the separator, a double quote or a line break
+  // if (quoteValues && nonAlphaNumRE.test(val)) {
+  if ((quoteValues && nonAlphaNumRE.test(val)) || csvValueNeedsQuotes(val, csvSeparator)) {
     val = `"${val.replace(allDoubleQuoteRE, '""')}"`;
   }
 
@@ -71,7 +75,9 @@ function buildCsv(
   valueFormatter?: Function
 ) {
   // Build the header row by its names
-  const header = columns.map((col) => escape(col.name, quoteValues));
+  // Wazuh: quote a header that holds the separator, a double quote or a line break
+  // const header = columns.map((col) => escape(col.name, quoteValues));
+  const header = columns.map((col) => escape(col.name, quoteValues, csvSeparator));
 
   // Convert the array of row objects to an array of row arrays
   const orderedFieldNames = columns.map((col) => col.field);
@@ -80,8 +86,10 @@ function buildCsv(
       // Wazuh: neutralize spreadsheet formulae in the exported cells, not in the header.
       // escape(valueFormatter ? valueFormatter(row[field]) : row[field], quoteValues)
       escape(
-        neutralizeCsvFormula(valueFormatter ? valueFormatter(row[field]) : row[field]) as string,
-        quoteValues
+        valueFormatter ? valueFormatter(row[field]) : row[field],
+        quoteValues,
+        csvSeparator,
+        true
       )
     );
   });

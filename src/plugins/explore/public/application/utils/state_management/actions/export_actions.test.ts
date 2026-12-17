@@ -273,6 +273,44 @@ describe('export_actions', () => {
       const blob = (saveAs as jest.MockedFunction<any>).mock.calls[0][0];
       expect(blob.type).toBe('text/csv;charset=utf-8');
     });
+
+    // Wazuh: neutralize spreadsheet formulae in the exported cells
+    it('should neutralize formula cells and keep an array in one cell', async () => {
+      ((mockServices.data.indexPatterns as any).flattenHit as jest.MockedFunction<
+        any
+      >).mockReturnValue({ field1: '=1+1', field2: ['=2', 'x'] });
+
+      resultsCache.set('source = test', {
+        hits: {
+          total: 1,
+          max_score: 1.0,
+          hits: [
+            {
+              _index: 'test-index',
+              _type: '_doc',
+              _id: '1',
+              _score: 1.0,
+              _source: { field1: '=1+1', field2: ['=2', 'x'] },
+            },
+          ],
+        },
+        elapsedMs: 100,
+        took: 100,
+        timed_out: false,
+        _shards: { total: 1, successful: 1, skipped: 0, failed: 0 },
+      } as any);
+
+      const action = exportToCsv({ services: mockServices });
+      action(mockDispatch, mockGetState);
+
+      const blob = (saveAs as jest.MockedFunction<any>).mock.calls[0][0];
+      const csv = await new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.readAsText(blob);
+      });
+      expect(csv).toBe(`field1,field2\n"'=1+1","'=2,x"`);
+    });
   });
 
   describe('exportMaxSizeCsv', () => {

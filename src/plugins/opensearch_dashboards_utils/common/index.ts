@@ -42,3 +42,5 @@ export { now } from './now';
 export { calculateObjectHash } from './calculate_object_hash';
 export * from './persistable_state';
 export * from './state_management';
+// Wazuh: CSV helpers shared by the CSV exports
+export * from './csv';
