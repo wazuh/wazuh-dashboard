@@ -32,19 +32,35 @@ import { isObject } from 'lodash';
 import { saveAs } from 'file-saver';
 
 import { DataViewColumn, DataViewRow } from '../types';
+// Wazuh: neutralize spreadsheet formulae in the exported cells
+import {
+  csvValueNeedsQuotes,
+  neutralizeCsvFormula,
+} from '../../../../../opensearch_dashboards_utils/common';
 
 const LINE_FEED_CHARACTER = '\r\n';
 const nonAlphaNumRE = /[^a-zA-Z0-9]/;
 const allDoubleQuoteRE = /"/g;
 
-function escape(val: string, quoteValues: boolean) {
+// Wazuh: neutralize spreadsheet formulae in the cells (not in the header) once the value is a
+// string, and quote a value that holds the separator, a double quote or a line break even when
+// quoteValues is off, so that it cannot open a new cell.
+// function escape(val: string, quoteValues: boolean) {
+function escape(val: string, quoteValues: boolean, csvSeparator: string, isCell = false) {
   if (isObject(val)) {
     val = (val as any).valueOf();
   }
 
   val = String(val);
 
-  if (quoteValues && nonAlphaNumRE.test(val)) {
+  // Wazuh: neutralize spreadsheet formulae in the exported cells
+  if (isCell) {
+    val = neutralizeCsvFormula(val);
+  }
+
+  // Wazuh: quote a value that holds the separator, a double quote or a line break
+  // if (quoteValues && nonAlphaNumRE.test(val)) {
+  if ((quoteValues && nonAlphaNumRE.test(val)) || csvValueNeedsQuotes(val, csvSeparator)) {
     val = `"${val.replace(allDoubleQuoteRE, '""')}"`;
   }
 
@@ -59,13 +75,22 @@ function buildCsv(
   valueFormatter?: Function
 ) {
   // Build the header row by its names
-  const header = columns.map((col) => escape(col.name, quoteValues));
+  // Wazuh: quote a header that holds the separator, a double quote or a line break
+  // const header = columns.map((col) => escape(col.name, quoteValues));
+  const header = columns.map((col) => escape(col.name, quoteValues, csvSeparator));
 
   // Convert the array of row objects to an array of row arrays
   const orderedFieldNames = columns.map((col) => col.field);
   const csvRows = rows.map((row) => {
     return orderedFieldNames.map((field) =>
-      escape(valueFormatter ? valueFormatter(row[field]) : row[field], quoteValues)
+      // Wazuh: neutralize spreadsheet formulae in the exported cells, not in the header.
+      // escape(valueFormatter ? valueFormatter(row[field]) : row[field], quoteValues)
+      escape(
+        valueFormatter ? valueFormatter(row[field]) : row[field],
+        quoteValues,
+        csvSeparator,
+        true
+      )
     );
   });
 

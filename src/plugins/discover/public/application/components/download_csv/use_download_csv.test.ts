@@ -281,6 +281,31 @@ describe('useDiscoverDownloadCsv', () => {
       uiSettingsGet.mockReset();
     });
 
+    // Wazuh: neutralize spreadsheet formulae in the exported cells
+    it('neutralizes formula cells but keeps numbers and the header', async () => {
+      const cells: Record<string, string> = {
+        '@timestamp': '=1+1',
+        a: '-2+3',
+        b: '\uFF20a',
+        c: '-5',
+        d: '+1.5',
+        e: 'a=1',
+      };
+      (useSelector as jest.MockedFunction<any>).mockImplementation(() => Object.keys(cells));
+      const indexPattern = ({
+        ...mockIndexPattern,
+        formatField: (_row: unknown, columnName: string) => cells[columnName],
+      } as unknown) as IndexPattern;
+      const { result } = renderHook(() => useDiscoverDownloadCsv({ ...mockProps, indexPattern }));
+      await act(async () => {
+        await result.current.downloadCsvForOption(DownloadCsvFormId.Visible);
+      });
+      const [{ fields, data }, options] = (unparse as jest.MockedFunction<any>).mock.calls[0];
+      expect(fields[0]).toBe('@timestamp');
+      expect(data).toEqual([["'=1+1", "'-2+3", "'\uFF20a", '-5', '+1.5', 'a=1']]);
+      expect(options.escapeFormulae).toBeUndefined();
+    });
+
     it('uses rows provided by props if option is visible', async () => {
       const { result } = renderHook(() =>
         useDiscoverDownloadCsv({

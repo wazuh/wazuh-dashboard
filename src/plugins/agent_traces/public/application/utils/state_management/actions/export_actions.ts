@@ -9,6 +9,8 @@ import { AgentTracesServices } from '../../../../types';
 import { AppDispatch, RootState } from '../store';
 import { processDisplayedColumnNames } from '../../../../helpers/use_displayed_columns';
 import { defaultResultsProcessor, defaultPrepareQueryString } from './query_actions';
+// Wazuh: neutralize spreadsheet formulae in the exported cells
+import { neutralizeCsvFormula } from '../../../../../../opensearch_dashboards_utils/common';
 
 /**
  * Utility function to get filtered displayed column names for use in Redux thunks.
@@ -96,7 +98,14 @@ function generateCsv(rows: any[], indexPattern: any, columns: string[]) {
     const flattenedRow = indexPattern.flattenHit(row);
     return fieldNames
       .map((field) => {
-        const value = flattenedRow[field];
+        // Wazuh: write an array or an object as one quoted text cell, so its commas cannot open new
+        // cells, and neutralize spreadsheet formulae in it.
+        // const value = flattenedRow[field];
+        const rawValue = flattenedRow[field];
+        const value =
+          typeof rawValue === 'object' && rawValue !== null
+            ? neutralizeCsvFormula(String(rawValue))
+            : neutralizeCsvFormula(rawValue);
         // Handle special characters in CSV
         if (typeof value === 'string') {
           return `"${value.replace(/"/g, '""')}"`;
