@@ -7,7 +7,7 @@ import { BehaviorSubject } from 'rxjs';
 import { HttpSetup } from '../http';
 import { NotificationsStart } from '../notifications';
 import { ChromeStart } from '../chrome';
-import { HealthCheckConfig, TaskInfo } from '../../common/healthcheck';
+import { HealthCheckConfig } from '../../common/healthcheck';
 import { IUiSettingsClient } from '../ui_settings';
 import { HealthCheckStatus } from './service';
 
@@ -28,12 +28,12 @@ export interface HealthCheckDescription {
 }
 
 export interface HealthCheckServiceSetup {
-  status$: BehaviorSubject<{ status: TaskInfo['result']; checks: TaskInfo[] }>;
+  status$: BehaviorSubject<HealthCheckStatus>;
   describe: (name: string, description: HealthCheckDescription) => void;
 }
 
 export interface HealthCheckServiceStart {
-  status$: BehaviorSubject<{ status: TaskInfo['result']; checks: TaskInfo[] }>;
+  status$: BehaviorSubject<HealthCheckStatus>;
   client: {
     internal: {
       fetch: (
