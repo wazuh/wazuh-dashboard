@@ -29,10 +29,16 @@ const enabledSwitchField = 'enabled';
 const initialQuery = EuiSearchBar.Query.parse(`${enabledSwitchField}:true`);
 
 export const ChecksTable: FunctionComponent<ChecksTableProps> = ({ checks }) => {
-  const [flyoutVisible, setFlyoutVisible] = useState(false);
   // Keep the name, not the object, so the flyout follows the checks after a refetch
   const [checkName, setCheckName] = useState<string | null>(null);
   const check = checks.find(({ name }) => name === checkName) ?? null;
+
+  // Forget the selection when the check disappears, so it does not reopen by itself later
+  useEffect(() => {
+    if (checkName && !check) {
+      setCheckName(null);
+    }
+  }, [checkName, check]);
   const [query, setQuery] = useState(initialQuery);
   const [filteredChecks, setFilteredChecks] = useState(checks);
 
@@ -44,13 +50,7 @@ export const ChecksTable: FunctionComponent<ChecksTableProps> = ({ checks }) => 
   }, [query, checks]);
 
   const openFlyout = (item?: TaskInfo | null) => {
-    if (!item || item.name === checkName) {
-      setFlyoutVisible(false);
-      setCheckName(null);
-    } else {
-      setFlyoutVisible(true);
-      setCheckName(item.name);
-    }
+    setCheckName(!item || item.name === checkName ? null : item.name);
   };
 
   const getRowProps = (item: TaskInfo) => ({
@@ -150,12 +150,12 @@ export const ChecksTable: FunctionComponent<ChecksTableProps> = ({ checks }) => 
         cellProps={getCellProps}
         rowProps={getRowProps}
       />
-      {flyoutVisible && check && (
+      {check && (
         <CheckFlyout
           check={check}
           description={getHealthCheck().getDescription(check.name)}
           formatDate={(date) => formatDate(core.uiSettings, date)}
-          setIsFlyoutVisible={setFlyoutVisible}
+          onClose={() => setCheckName(null)}
         />
       )}
     </>

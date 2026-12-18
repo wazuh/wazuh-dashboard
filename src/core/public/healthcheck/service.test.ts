@@ -71,14 +71,15 @@ describe('HealthcheckService', () => {
     const startService = () => {
       const http = httpServiceMock.createStartContract();
       http.get.mockResolvedValue({ tasks: [] });
+      const notifications = notificationServiceMock.createStartContract();
       const start = new HealthcheckService().start({
         http,
-        notifications: notificationServiceMock.createStartContract(),
+        notifications,
         chrome: chromeServiceMock.createStartContract(),
         uiSettings: uiSettingsServiceMock.createStartContract(),
         healthCheckConfig: {} as HealthCheckConfig,
       });
-      return { http, start };
+      return { http, notifications, start };
     };
 
     it('sends a regular request by default', async () => {
@@ -91,6 +92,19 @@ describe('HealthcheckService', () => {
         query: undefined,
         asSystemRequest: undefined,
       });
+    });
+
+    it('shows an error toast when a user request fails, but not a system one', async () => {
+      const { http, notifications, start } = startService();
+      http.get.mockRejectedValue(new Error('down'));
+
+      await expect(
+        start.client.internal.fetch(undefined, { asSystemRequest: true })
+      ).rejects.toThrow();
+      expect(notifications.toasts.add).not.toHaveBeenCalled();
+
+      await expect(start.client.internal.fetch()).rejects.toThrow();
+      expect(notifications.toasts.add).toHaveBeenCalledTimes(1);
     });
 
     it('sends a system request when requested, so it is not user activity', async () => {

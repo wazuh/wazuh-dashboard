@@ -21,9 +21,25 @@ export const useRefetchWhileRunning = (checks: TaskInfo[], fetch: Fetch, interva
       return;
     }
     // System requests, so the polling does not count as user activity
-    const timer = setInterval(() => {
-      fetch(undefined, { asSystemRequest: true }).catch(() => {});
-    }, intervalMs);
-    return () => clearInterval(timer);
+    // Chain each request after the previous one settles, so slow responses never overlap
+    let timer: ReturnType<typeof setTimeout>;
+    let cancelled = false;
+    const schedule = () => {
+      timer = setTimeout(async () => {
+        try {
+          await fetch(undefined, { asSystemRequest: true });
+        } catch {
+          // Keep trying while the check is running
+        }
+        if (!cancelled) {
+          schedule();
+        }
+      }, intervalMs);
+    };
+    schedule();
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
   }, [running, fetch, intervalMs]);
 };

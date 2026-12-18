@@ -87,6 +87,32 @@ describe('ChecksTable row click', () => {
     expect(flyoutTitle(container)).toBeNull();
   });
 
+  it('opens the flyout with one click on the same row after closing it with the X button', () => {
+    const { container, getByTestId } = renderTable();
+
+    fireEvent.click(getByTestId('row-index-patterns'));
+    fireEvent.click(getByTestId('euiFlyoutCloseButton'));
+    expect(flyoutTitle(container)).toBeNull();
+
+    fireEvent.click(getByTestId('row-index-patterns'));
+    expect(flyoutTitle(container)).toHaveTextContent('Title of index-patterns');
+  });
+
+  it('does not reopen the flyout when a check that disappeared comes back', () => {
+    const { container, getByTestId, rerender } = renderTable();
+    const wrap = (items: TaskInfo[]) => (
+      <I18nProvider>
+        <ChecksTable checks={items} />
+      </I18nProvider>
+    );
+
+    fireEvent.click(getByTestId('row-index-patterns'));
+    rerender(wrap([checks[0]]));
+    rerender(wrap(checks));
+
+    expect(flyoutTitle(container)).toBeNull();
+  });
+
   it('opens the flyout once when the inspect button is clicked', () => {
     const { container, getAllByLabelText } = renderTable();
 

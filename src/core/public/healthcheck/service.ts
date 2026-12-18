@@ -5,7 +5,7 @@
 
 import { BehaviorSubject } from 'rxjs';
 import { get } from 'lodash';
-import { TaskInfo } from 'src/core/common/healthcheck';
+import { HealthCheckRouteSchedule, TaskInfo } from 'src/core/common/healthcheck';
 import { HealthCheckDescription, HealthCheckServiceStartDeps } from './types';
 import { TASK } from './constants';
 
@@ -25,10 +25,7 @@ export interface HealthCheckStatus {
  * Date of the next scheduled run on the clock of the browser. It is built from the time left
  * reported by the server, so a browser clock that differs from the server one does not matter.
  */
-export function toLocalNextRun(response: {
-  nextScheduledRunAt?: string | null;
-  nextScheduledRunIn?: number | null;
-}): string | null | undefined {
+export function toLocalNextRun(response: HealthCheckRouteSchedule): string | null | undefined {
   return typeof response.nextScheduledRunIn === 'number'
     ? new Date(Date.now() + response.nextScheduledRunIn).toISOString()
     : response.nextScheduledRunAt;
@@ -79,11 +76,14 @@ export class HealthcheckService {
               status$.next(nextState);
               return nextState;
             } catch (error) {
-              core.notifications.toasts.add({
-                color: 'danger',
-                title: 'Error fetching the health check.',
-                text: error.message,
-              });
+              // Polling failures are not reported: they would raise a toast on every tick
+              if (!options?.asSystemRequest) {
+                core.notifications.toasts.add({
+                  color: 'danger',
+                  title: 'Error fetching the health check.',
+                  text: error.message,
+                });
+              }
               throw error;
             }
           },
