@@ -8,6 +8,10 @@ All notable changes to the Wazuh app project will be documented in this file.
 
 - Support for Wazuh 4.14.14
 
+### Fixed
+
+- Fixed the CSV and XLSX reports of a saved search failing when a selected field is named like an unselected date field, such as `predecoder.timestamp` [#1864](https://github.com/wazuh/wazuh-dashboard/issues/1864)
+
 ## Wazuh dashboard v4.14.13 - OpenSearch Dashboards 2.19.7 - Revision 00
 
 ### Added
