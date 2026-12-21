@@ -68,12 +68,7 @@
 | [#1726](https://github.com/wazuh/wazuh-dashboard/issues/1726)                                | Fixed the credential resolver keeping the old indexer and Server API passwords after those components are reinstalled                               |
 | [#1777](https://github.com/wazuh/wazuh-dashboard/issues/1777)                                | Fixed the "Enable AI features" advanced setting being read-only for every user, and it is now shown only when the indexer has the ML Commons plugin |
 | [wazuh-dashboard-plugins#9753](https://github.com/wazuh/wazuh-dashboard-plugins/issues/9753) | Fixed the `uiSettings.overrides` of settings whose key has dots, such as `enrollment.dns`, which broke Advanced settings                            |
-
-### Fixed
-
-| Issue                                                         | Comment                                                                                                                     |
-| ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| [#1747](https://github.com/wazuh/wazuh-dashboard/issues/1747) | An upgrade no longer overwrites a modified `node.options` (RPM) or leaves out the Node.js options the dashboard needs (DEB) |
+| [#1747](https://github.com/wazuh/wazuh-dashboard/issues/1747)                                | An upgrade no longer overwrites a modified `node.options` (RPM) or leaves out the Node.js options the dashboard needs (DEB)                         |
 
 ## Prior versions
 
