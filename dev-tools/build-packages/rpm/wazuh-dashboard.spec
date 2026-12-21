@@ -551,6 +551,8 @@ rm -fr %{buildroot}
 %attr(644, root, root) "/usr/lib/systemd/system/wazuh-dashboard.service"
 
 %changelog
+* Wed Feb 17 2027 support <info@wazuh.com> - 5.0.4
+- More info: https://documentation.wazuh.com/current/release-notes/release-5-0-4.html
 * Wed Dec 16 2026 support <info@wazuh.com> - 4.14.13
 - More info: https://documentation.wazuh.com/current/release-notes/release-4-14-13.html
 * Mon Dec 14 2026 support <info@wazuh.com> - 5.0.0
