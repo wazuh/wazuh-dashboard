@@ -1,4 +1,4 @@
-# Usage: docker build --build-arg NODE_VERSION=22.23.4 --build-arg WAZUH_DASHBOARDS_BRANCH=4.10.7 --build-arg WAZUH_DASHBOARDS_PLUGINS=4.10.7 --build-arg WAZUH_SECURITY_DASHBOARDS_PLUGIN_BRANCH=4.10.7 --build-arg OPENSEARCH_DASHBOARDS_VERSION=2.19.6 -t wzd:4.10.7 -f wazuh-dashboard.Dockerfile .
+# Usage: docker build --build-arg NODE_VERSION=22.23.4 --build-arg WAZUH_DASHBOARDS_BRANCH=4.10.7 --build-arg WAZUH_DASHBOARDS_PLUGINS=4.10.7 --build-arg WAZUH_SECURITY_DASHBOARDS_PLUGIN_BRANCH=4.10.7 --build-arg OPENSEARCH_DASHBOARDS_VERSION=2.19.7 -t wzd:4.10.7 -f wazuh-dashboard.Dockerfile .
 
 ARG NODE_VERSION
 FROM node:${NODE_VERSION} AS base
