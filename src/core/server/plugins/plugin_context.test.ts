@@ -102,6 +102,7 @@ describe('createPluginInitializerContext', () => {
       .pipe(first())
       .toPromise();
     expect(configObject).toStrictEqual({
+      i18n: { locale: 'en' },
       opensearchDashboards: {
         index: '.kibana',
         configIndex: '.opensearch_dashboards_config',

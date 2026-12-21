@@ -2683,6 +2683,9 @@ export interface ShardsResponse {
 
 // @public (undocumented)
 export type SharedGlobalConfig = RecursiveReadonly<{
+    i18n?: {
+        locale: string;
+    };
     opensearchDashboards: Pick<OpenSearchDashboardsConfigType_2, typeof SharedGlobalConfigKeys.opensearchDashboards[number]>;
     opensearch: Pick<OpenSearchConfigType, typeof SharedGlobalConfigKeys.opensearch[number]>;
     path: Pick<PathConfigType, typeof SharedGlobalConfigKeys.path[number]>;
