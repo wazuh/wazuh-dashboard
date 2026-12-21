@@ -34,27 +34,22 @@ import React, { useState } from 'react';
 import { i18n } from '@osd/i18n';
 
 import {
-  EuiButton,
   EuiFlexGroup,
   EuiFlexItem,
-  EuiLink,
   EuiSuperDatePicker,
   EuiCompressedFieldText,
   prettyDuration,
 } from '@elastic/eui';
 // @ts-ignore
-import { EuiSuperUpdateButton, OnRefreshProps, EuiText } from '@elastic/eui';
-import { FormattedMessage } from '@osd/i18n/react';
-import { Toast } from 'src/core/public';
+import { EuiSuperUpdateButton, OnRefreshProps } from '@elastic/eui';
 import { createPortal } from 'react-dom';
 import { IDataPluginServices, IIndexPattern, TimeRange, TimeHistoryContract, Query } from '../..';
 import {
   useOpenSearchDashboards,
-  toMountPoint,
   withOpenSearchDashboards,
 } from '../../../../opensearch_dashboards_react/public';
 import QueryStringInputUI from './query_string_input';
-import { doesKueryExpressionHaveLuceneSyntaxError, UI_SETTINGS } from '../../../common';
+import { UI_SETTINGS } from '../../../common';
 import { PersistedLog, getQueryLog } from '../../query';
 import { NoDataPopover } from './no_data_popover';
 
@@ -94,9 +89,7 @@ export default function QueryBarTopRow(props: QueryBarTopRowProps) {
   const [isQueryInputFocused, setIsQueryInputFocused] = useState(false);
 
   const opensearchDashboards = useOpenSearchDashboards<IDataPluginServices>();
-  const { uiSettings, notifications, storage, appName, docLinks } = opensearchDashboards.services;
-
-  const osdDQLDocs: string = docLinks!.links.opensearchDashboards.dql.base;
+  const { uiSettings, storage, appName } = opensearchDashboards.services;
 
   const queryLanguage = props.query && props.query.language;
   const persistedLog: PersistedLog | undefined = React.useMemo(
@@ -174,8 +167,6 @@ export default function QueryBarTopRow(props: QueryBarTopRowProps) {
   }
 
   function onSubmit({ query, dateRange }: { query?: Query; dateRange: TimeRange }) {
-    handleLuceneSyntaxWarning();
-
     if (props.timeHistory) {
       props.timeHistory.add(dateRange);
     }
@@ -326,62 +317,6 @@ export default function QueryBarTopRow(props: QueryBarTopRowProps) {
         />
       </EuiFlexItem>
     );
-  }
-
-  function handleLuceneSyntaxWarning() {
-    if (!props.query) return;
-    const { query, language } = props.query;
-    if (
-      language === 'kuery' &&
-      typeof query === 'string' &&
-      (!storage || !storage.get('luceneSyntaxWarningOptOut')) &&
-      doesKueryExpressionHaveLuceneSyntaxError(query)
-    ) {
-      const toast = notifications!.toasts.addWarning({
-        title: i18n.translate('data.query.queryBar.luceneSyntaxWarningTitle', {
-          defaultMessage: 'Lucene syntax warning',
-        }),
-        text: toMountPoint(
-          <div>
-            <EuiText size="s">
-              <p>
-                <FormattedMessage
-                  id="data.query.queryBar.luceneSyntaxWarningMessage"
-                  defaultMessage="It looks like you may be trying to use Lucene query syntax, although you
-               have opensearchDashboards Query Language (DQL) selected. Please review the DQL docs {link}."
-                  values={{
-                    link: (
-                      <EuiLink href={osdDQLDocs} target="_blank">
-                        <FormattedMessage
-                          id="data.query.queryBar.syntaxOptionsDescription.docsLinkText"
-                          defaultMessage="here"
-                        />
-                      </EuiLink>
-                    ),
-                  }}
-                />
-              </p>
-            </EuiText>
-            <EuiFlexGroup justifyContent="flexEnd" gutterSize="s">
-              <EuiFlexItem grow={false}>
-                <EuiButton size="s" onClick={() => onLuceneSyntaxWarningOptOut(toast)}>
-                  <FormattedMessage
-                    id="data.query.queryBar.luceneSyntaxWarningOptOutText"
-                    defaultMessage="Don't show again"
-                  />
-                </EuiButton>
-              </EuiFlexItem>
-            </EuiFlexGroup>
-          </div>
-        ),
-      });
-    }
-  }
-
-  function onLuceneSyntaxWarningOptOut(toast: Toast) {
-    if (!storage) return;
-    storage.set('luceneSyntaxWarningOptOut', true);
-    notifications!.toasts.remove(toast);
   }
 
   const classes = classNames('osdQueryBar', {
