@@ -151,6 +151,23 @@ for value in "${files_to_recreate[@]}"; do
 done
 
 log
+log "Patching the Reporting plugin"
+log
+
+# Backport of opensearch-project/dashboards-reporting#649, released in 3.4.0.0 and not in 2.x:
+# a saved search report failed with "Cannot read properties of undefined (reading 'length')"
+# when a hit had no value for a date field of the index pattern, for example when a selected
+# column is named like an unselected top-level date field (predecoder.timestamp and timestamp).
+# This is server code, so there are no compressed files to recreate.
+reporting_data_helpers=./plugins/reportsDashboards/server/routes/utils/dataReportHelpers.js
+sed -i -e 's|dateValue\.length !== 0|dateValue?.length !== 0|g' "$reporting_data_helpers"
+if grep -q 'dateValue\.length !== 0' "$reporting_data_helpers" ||
+  ! grep -q 'dateValue?\.length !== 0' "$reporting_data_helpers"; then
+  echo "Could not patch the date checks of ${reporting_data_helpers}"
+  exit 1
+fi
+
+log
 log "Adding configuration files"
 log
 
