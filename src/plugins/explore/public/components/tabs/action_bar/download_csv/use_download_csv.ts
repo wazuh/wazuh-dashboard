@@ -14,6 +14,8 @@ import { exportMaxSizeCsv } from '../../../../application/utils/state_management
 import { IndexPattern } from '../../../../../../data/common';
 import { getServices } from '../../../../application/legacy/discover/opensearch_dashboards_services';
 import { useDisplayedColumnNames } from '../../../../helpers/use_displayed_columns';
+// Wazuh: neutralize spreadsheet formulae in the exported cells
+import { neutralizeCsvFormula } from '../../../../../../opensearch_dashboards_utils/common';
 
 export interface UseDiscoverDownloadCsvProps {
   hits?: number;
@@ -93,9 +95,13 @@ export const useDiscoverDownloadCsv = ({
         onSuccess();
         return;
       }
-      const csvRowData = rowsToDownload.map(
-        formatRowsForCsv({ displayedColumnNames, indexPattern })
-      );
+      // Wazuh: neutralize spreadsheet formulae in the exported cells, not in the header.
+      // const csvRowData = rowsToDownload.map(
+      //   formatRowsForCsv({ displayedColumnNames, indexPattern })
+      // );
+      const csvRowData = rowsToDownload
+        .map(formatRowsForCsv({ displayedColumnNames, indexPattern }))
+        .map((row) => row.map(neutralizeCsvFormula));
       const csvData = unparse(
         { fields: displayedColumnNames, data: csvRowData },
         {

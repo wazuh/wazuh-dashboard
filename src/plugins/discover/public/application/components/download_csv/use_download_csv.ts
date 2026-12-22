@@ -19,6 +19,8 @@ import { getLegacyDisplayedColumns } from '../default_discover_table/helper';
 import { IndexPattern, UI_SETTINGS } from '../../../../../data/common';
 import { getServices } from '../../../opensearch_dashboards_services';
 import { DOC_HIDE_TIME_COLUMN_SETTING } from '../../../../common';
+// Wazuh: neutralize spreadsheet formulae in the exported cells
+import { neutralizeCsvFormula } from '../../../../../opensearch_dashboards_utils/common';
 
 export interface UseDiscoverDownloadCsvProps {
   hits?: number;
@@ -97,9 +99,13 @@ export const useDiscoverDownloadCsv = ({
         const size = Math.min(hits || 0, maxCsvRows);
         rowsToDownload = await fetchForMaxCsvOption(size);
       }
-      const csvRowData = rowsToDownload.map(
-        formatRowsForCsv({ displayedColumnNames, indexPattern })
-      );
+      // Wazuh: neutralize spreadsheet formulae in the exported cells, not in the header.
+      // const csvRowData = rowsToDownload.map(
+      //   formatRowsForCsv({ displayedColumnNames, indexPattern })
+      // );
+      const csvRowData = rowsToDownload
+        .map(formatRowsForCsv({ displayedColumnNames, indexPattern }))
+        .map((row) => row.map(neutralizeCsvFormula));
       const csvData = unparse(
         { fields: displayedColumnNames, data: csvRowData },
         {

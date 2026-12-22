@@ -34,6 +34,11 @@ import { CoreStart } from 'opensearch-dashboards/public';
 import { CSV_SEPARATOR_SETTING, CSV_QUOTE_VALUES_SETTING } from '../../../share/public';
 import { OpenSearchDashboardsDatatable } from '../../../expressions/public';
 import { FormattedColumn } from '../types';
+// Wazuh: neutralize spreadsheet formulae in the exported cells
+import {
+  csvValueNeedsQuotes,
+  neutralizeCsvFormula,
+} from '../../../opensearch_dashboards_utils/common';
 
 const nonAlphaNumRE = /[^a-zA-Z0-9]/;
 const allDoubleQuoteRE = /"/g;
@@ -49,10 +54,18 @@ export const toCsv = function (formatted: boolean, { rows, columns, uiSettings }
   const separator = uiSettings.get(CSV_SEPARATOR_SETTING);
   const quoteValues = uiSettings.get(CSV_QUOTE_VALUES_SETTING);
 
-  function escape(val: any) {
+  // Wazuh: neutralize spreadsheet formulae in the cells (not in the header) once the value is a
+  // string, and quote a value that holds the separator, a double quote or a line break even when
+  // quoteValues is off, so that it cannot open a new cell.
+  // function escape(val: any) {
+  function escape(val: any, isCell = false) {
     if (!formatted && isObject(val)) val = val.valueOf();
     val = String(val);
-    if (quoteValues && nonAlphaNumRE.test(val)) {
+    // Wazuh: neutralize spreadsheet formulae in the exported cells
+    if (isCell) val = neutralizeCsvFormula(val);
+    // Wazuh: quote a value that holds the separator, a double quote or a line break
+    // if (quoteValues && nonAlphaNumRE.test(val)) {
+    if ((quoteValues && nonAlphaNumRE.test(val)) || csvValueNeedsQuotes(val, separator)) {
       val = '"' + val.replace(allDoubleQuoteRE, '""') + '"';
     }
     return val;
@@ -63,8 +76,13 @@ export const toCsv = function (formatted: boolean, { rows, columns, uiSettings }
     const rowArray = [];
     for (const col of columns) {
       const value = row[col.id];
-      const formattedValue =
-        formatted && col.formatter ? escape(col.formatter.convert(value)) : escape(value);
+      // Wazuh: neutralize spreadsheet formulae in the exported cells, not in the header.
+      // const formattedValue =
+      //   formatted && col.formatter ? escape(col.formatter.convert(value)) : escape(value);
+      const formattedValue = escape(
+        formatted && col.formatter ? col.formatter.convert(value) : value,
+        true
+      );
       rowArray.push(formattedValue);
     }
     csvRows = [...csvRows, rowArray];
