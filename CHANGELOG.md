@@ -165,6 +165,20 @@ All notable changes to the Wazuh app project will be documented in this file.
 
 - Fix redirection on IDP initiated SAML configurations [#171](https://github.com/wazuh/wazuh-security-dashboards-plugin/pull/171)
 
+## Wazuh dashboard v4.10.6 - OpenSearch Dashboards 2.19.7 - Revision 02
+
+### Added
+
+- Support for Wazuh 4.10.6
+
+### Changed
+
+- Bumped Node.js to 22.23.4 [#1757](https://github.com/wazuh/wazuh-dashboard/issues/1757)
+
+### Fixed
+
+- Fixed the Indexer management menu group, which was called Management [#1843](https://github.com/wazuh/wazuh-dashboard/issues/1843)
+
 ## Wazuh dashboard v4.10.5 - OpenSearch Dashboards 2.19.6 - Revision 01
 
 ### Added
