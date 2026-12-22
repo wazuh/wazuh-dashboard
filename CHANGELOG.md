@@ -5,20 +5,24 @@
 | Issue | Comment |
 | ----- | ------- |
 
+
 ### Changed
 
 | Issue | Comment |
 | ----- | ------- |
+
 
 ### Removed
 
 | Issue | Comment |
 | ----- | ------- |
 
+
 ### Fixed
 
-| Issue | Comment |
-| ----- | ------- |
+| Issue                                                         | Comment                                                                                             |
+| ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| [#1877](https://github.com/wazuh/wazuh-dashboard/issues/1877) | Fixed the packages missing `src/.i18nrc.json`, so `i18n.locale` now loads the platform translations |
 
 ## Prior versions
 
