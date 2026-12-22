@@ -46,8 +46,7 @@ export const CopySource: Task = {
       select: [
         'src/**',
         // Wazuh: `dot: false` skips dotfiles, so the packages missed the manifest the server reads
-        // to load the platform translations in `src/translations/`. Remove once upstream merges
-        // https://github.com/opensearch-project/OpenSearch-Dashboards/pull/12709
+        // to load the platform translations in `src/translations/`.
         'src/.i18nrc.json',
         '!src/**/*.{test,test.mocks,mock}.{js,ts,tsx}',
         '!src/**/mocks.ts', // special file who imports .mock files
