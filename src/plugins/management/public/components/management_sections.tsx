@@ -68,7 +68,7 @@ const opensearchDashboardsTitle = i18n.translate('management.sections.opensearch
 });
 
 const opensearchDashboardsTip = i18n.translate('management.sections.opensearchDashboardsTip', {
-  defaultMessage: 'Customize OpenSearch Dashboards and manage saved objects',
+  defaultMessage: 'Manage index patterns, data sources, saved objects and dashboard settings',
 });
 
 const stackTitle = i18n.translate('management.sections.stackTitle', {

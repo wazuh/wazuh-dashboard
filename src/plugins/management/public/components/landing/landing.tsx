@@ -33,13 +33,18 @@ import { FormattedMessage } from '@osd/i18n/react';
 
 import { EuiHorizontalRule, EuiIcon, EuiPageContent, EuiSpacer, EuiText } from '@elastic/eui';
 import { useMount } from 'react-use';
+import { LandingIntro, LandingIntroProps } from './landing_intro';
 
 interface ManagementLandingPageProps {
   version: string;
   setBreadcrumbs: () => void;
+  introProps?: LandingIntroProps;
 }
 
-export const ManagementLandingPage = ({ setBreadcrumbs }: ManagementLandingPageProps) => {
+export const ManagementLandingPage = ({
+  setBreadcrumbs,
+  introProps,
+}: ManagementLandingPageProps) => {
   useMount(() => {
     setBreadcrumbs();
   });
@@ -61,21 +66,25 @@ export const ManagementLandingPage = ({ setBreadcrumbs }: ManagementLandingPageP
           <EuiText size="s">
             <FormattedMessage
               id="management.landing.subhead"
-              defaultMessage="Manage your index patterns, saved objects, Wazuh dashboard settings, and more."
+              defaultMessage="Start here to build dashboards, customize the dashboard and manage the data it reads."
             />
           </EuiText>
         </div>
 
         <EuiHorizontalRule />
 
-        <EuiText color="subdued" size="s" textAlign="center">
-          <p>
-            <FormattedMessage
-              id="management.landing.text"
-              defaultMessage="A complete list of apps is in the menu on the left."
-            />
-          </p>
-        </EuiText>
+        {introProps ? (
+          <LandingIntro {...introProps} />
+        ) : (
+          <EuiText color="subdued" size="s" textAlign="center">
+            <p>
+              <FormattedMessage
+                id="management.landing.text"
+                defaultMessage="A complete list of apps is in the menu on the left."
+              />
+            </p>
+          </EuiText>
+        )}
       </div>
     </EuiPageContent>
   );

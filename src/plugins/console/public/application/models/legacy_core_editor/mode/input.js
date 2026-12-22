@@ -29,7 +29,7 @@
  */
 
 import ace from 'brace';
-import { workerModule } from './worker';
+import { workerModule, workerUrl } from './worker';
 import { ScriptMode } from './script';
 
 const oop = ace.acequire('ace/lib/oop');
@@ -42,6 +42,22 @@ const WorkerClient = ace.acequire('ace/worker/worker_client').WorkerClient;
 const AceTokenizer = ace.acequire('ace/tokenizer').Tokenizer;
 
 import { InputHighlightRules } from './input_highlight_rules';
+
+/**
+ * Ace starts a worker from a blob URL, which a strict Content Security Policy
+ * (`worker-src 'self'`) blocks. The Console worker is served as a file, so Ace gets the file URL
+ * instead, only while this worker is created: every other Ace editor on the page (such as the
+ * JSON settings of Advanced settings) keeps building its own worker.
+ */
+function createSenseWorker() {
+  const createObjectURL = URL.createObjectURL;
+  URL.createObjectURL = () => workerUrl;
+  try {
+    return new WorkerClient(['ace', 'sense_editor'], workerModule, 'SenseWorker');
+  } finally {
+    URL.createObjectURL = createObjectURL;
+  }
+}
 
 export function Mode() {
   this.$tokenizer = new AceTokenizer(new InputHighlightRules().getRules());
@@ -81,7 +97,7 @@ oop.inherits(Mode, TextMode);
     this.$outdent.autoOutdent(doc, row);
   };
   this.createWorker = function (session) {
-    const worker = new WorkerClient(['ace', 'sense_editor'], workerModule, 'SenseWorker');
+    const worker = createSenseWorker();
     worker.attachToDocument(session.getDocument());
     worker.on('error', function (e) {
       session.setAnnotations([e.data]);

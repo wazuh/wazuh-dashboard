@@ -54,6 +54,8 @@ export interface ManagementAppDependencies {
   setBreadcrumbs: (newBreadcrumbs: ChromeBreadcrumb[]) => void;
   hideInAppNavigation?: boolean;
   uiSettings: CoreStart['uiSettings'];
+  application?: CoreStart['application'];
+  docLinks?: CoreStart['docLinks'];
 }
 
 export const ManagementApp = ({ dependencies, history }: ManagementAppProps) => {
