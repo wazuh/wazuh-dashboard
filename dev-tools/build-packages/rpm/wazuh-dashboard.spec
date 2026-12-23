@@ -537,6 +537,7 @@ rm -fr %{buildroot}
 %attr(644, root, root) "%{INSTALL_DIR}/src/translations/zh-CN.json"
 %attr(644, root, root) "%{INSTALL_DIR}/src/translations/zh-TW.json"
 %attr(644, root, root) "%{INSTALL_DIR}/src/translations/pt-BR.json"
+%attr(644, root, root) "%{INSTALL_DIR}/src/.i18nrc.json"
 %attr(644, root, root) "%{INSTALL_DIR}/package.json"
 %attr(644, root, root) "%{INSTALL_DIR}/LICENSE.txt"
 %attr(644, root, root) "%{INSTALL_DIR}/NOTICE.txt"
