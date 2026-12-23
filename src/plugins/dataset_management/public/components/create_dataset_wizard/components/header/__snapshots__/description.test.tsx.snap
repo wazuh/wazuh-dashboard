@@ -27,10 +27,10 @@ exports[`Description render normally 1`] = `
                 multiple
               </strong>,
               "single": <EuiCode>
-                filebeat-4-3-22
+                wazuh-findings-v5-security
               </EuiCode>,
               "star": <EuiCode>
-                filebeat-*
+                wazuh-findings-v5*
               </EuiCode>,
             }
           }
@@ -43,7 +43,7 @@ exports[`Description render normally 1`] = `
               >
                 <span>
                   <code>
-                    filebeat-4-3-22
+                    wazuh-findings-v5-security
                   </code>
                 </span>
               </EuiCodeBlockImpl>
@@ -59,7 +59,7 @@ exports[`Description render normally 1`] = `
               >
                 <span>
                   <code>
-                    filebeat-*
+                    wazuh-findings-v5*
                   </code>
                 </span>
               </EuiCodeBlockImpl>
