@@ -528,6 +528,25 @@ describe('I18n engine', () => {
       );
     });
 
+    test('should format Polish plurals for one, few, and many', () => {
+      i18n.init({
+        locale: 'pl-PL',
+        messages: {
+          'test.plural':
+            '{count, plural, one {# wynik} few {# wyniki} many {# wyników} other {# wyniku}}',
+        },
+      });
+
+      expect(
+        [1, 2, 5].map((count) =>
+          i18n.translate('test.plural', {
+            defaultMessage: 'Results: {count}',
+            values: { count },
+          })
+        )
+      ).toEqual(['1 wynik', '2 wyniki', '5 wyników']);
+    });
+
     test('should format pluralized default messages', () => {
       i18n.setDefaultLocale('en');
 

@@ -316,6 +316,7 @@ export const SharedGlobalConfigKeys = {
  * @public
  */
 export type SharedGlobalConfig = RecursiveReadonly<{
+  i18n?: { locale: string };
   opensearchDashboards: Pick<
     OpenSearchDashboardsConfigType,
     typeof SharedGlobalConfigKeys.opensearchDashboards[number]

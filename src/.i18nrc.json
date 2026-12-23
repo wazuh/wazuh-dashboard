@@ -52,9 +52,14 @@
     "server": "legacy/server",
     "share": "plugins/share",
     "statusPage": "legacy/core_plugins/status_page",
-    "telemetry": ["plugins/telemetry", "plugins/telemetry_management_section"],
+    "telemetry": [
+      "plugins/telemetry",
+      "plugins/telemetry_management_section"
+    ],
     "tileMap": "plugins/tile_map",
-    "timeline": ["plugins/vis_type_timeline"],
+    "timeline": [
+      "plugins/vis_type_timeline"
+    ],
     "uiActions": "plugins/ui_actions",
     "usageCollection": "plugins/usage_collection",
     "visAugmenter": "plugins/vis_augmenter",
@@ -98,6 +103,7 @@
     "translations/fr-CA.json",
     "translations/es-ES.json",
     "translations/es-419.json",
-    "translations/de-DE.json"
+    "translations/de-DE.json",
+    "translations/pl-PL.json"
   ]
 }

@@ -104,6 +104,10 @@ export function createPluginInitializerContext(
          * @deprecated
          */
         globalConfig$: combineLatest([
+          // Startup health checks run before the legacy i18n engine is initialized.
+          coreContext.configService
+            .getConfig$()
+            .pipe(map((config): string => config.get('i18n.locale') ?? 'en')),
           coreContext.configService.atPath<OpenSearchDashboardsConfigType>(
             opensearchDashboardsConfig.path
           ),
@@ -111,8 +115,9 @@ export function createPluginInitializerContext(
           coreContext.configService.atPath<PathConfigType>(pathConfig.path),
           coreContext.configService.atPath<SavedObjectsConfigType>(savedObjectsConfig.path),
         ]).pipe(
-          map(([opensearchDashboards, opensearch, path, savedObjects]) =>
+          map(([locale, opensearchDashboards, opensearch, path, savedObjects]) =>
             deepFreeze({
+              i18n: { locale },
               opensearchDashboards: pick(
                 opensearchDashboards,
                 SharedGlobalConfigKeys.opensearchDashboards
