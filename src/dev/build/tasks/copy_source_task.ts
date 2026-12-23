@@ -45,6 +45,9 @@ export const CopySource: Task = {
       dot: false,
       select: [
         'src/**',
+        // Wazuh: `dot: false` skips dotfiles, so the packages missed the manifest the server reads
+        // to load the platform translations in `src/translations/`.
+        'src/.i18nrc.json',
         '!src/**/*.{test,test.mocks,mock}.{js,ts,tsx}',
         '!src/**/mocks.ts', // special file who imports .mock files
         '!src/**/{target,__tests__,__snapshots__,__mocks__}/**',
