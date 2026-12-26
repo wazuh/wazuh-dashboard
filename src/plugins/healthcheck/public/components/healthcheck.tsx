@@ -20,6 +20,9 @@ import { ButtonExportHealthCheck } from './export_checks';
 import { getHealthCheck } from '../dashboards_services';
 import { getCore } from '../dashboards_services';
 import { ChecksTable } from './table/checks_table';
+import { NextScheduledRun } from './next_scheduled_run';
+import { formatDate } from './services/time';
+import { useRefetchWhileRunning } from './hook/use_refetch_while_running';
 import { TitleView } from './title_view';
 import { WAZUH_MAJOR, WAZUH_MINOR } from '../constants';
 import { HealthCheckErrorBoundary } from './common/error_boundary/error_boundary';
@@ -45,13 +48,28 @@ export const HealthCheckContent = () => {
   const {
     internal: { fetch },
   } = client;
-  const { status, checks } = useObservable(status$, status$.getValue());
+  const { status, checks, nextScheduledRunAt } = useObservable(status$, status$.getValue());
 
   useEffect(() => {
     getConfig().then(() => {
       fetch().catch();
     });
   }, [fetch, getConfig]);
+
+  // Read the status again right after a scheduled run, so the table shows its results
+  useEffect(() => {
+    if (!nextScheduledRunAt) {
+      return;
+    }
+    const delay = Math.max(0, new Date(nextScheduledRunAt).getTime() - Date.now()) + 5000;
+    const timer = setTimeout(() => {
+      fetch(undefined, { asSystemRequest: true }).catch(() => {});
+    }, delay);
+    return () => clearTimeout(timer);
+  }, [nextScheduledRunAt, fetch]);
+
+  // A run can take longer than the single refetch above, so keep reading while checks run
+  useRefetchWhileRunning(checks, fetch);
 
   return (
     <div>
@@ -66,6 +84,12 @@ export const HealthCheckContent = () => {
         </EuiFlexItem>
         <EuiFlexItem grow={false}>
           <EuiFlexGroup gutterSize="xs" responsive={false} alignItems="center">
+            <EuiFlexItem grow={false}>
+              <NextScheduledRun
+                nextScheduledRunAt={nextScheduledRunAt}
+                formatDate={(date) => formatDate(core.uiSettings, date)}
+              />
+            </EuiFlexItem>
             <EuiFlexItem grow={false}>
               <ButtonExportHealthCheck data={{ status, checks }} />
             </EuiFlexItem>

@@ -39,7 +39,7 @@ const renderFlyout = (
         check={{ ...check, ...overrides }}
         description={flyoutDescription}
         formatDate={(date) => date}
-        setIsFlyoutVisible={jest.fn()}
+        onClose={jest.fn()}
       />
     </I18nProvider>
   );
