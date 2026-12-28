@@ -121,6 +121,8 @@ async function handlerGetTasks(
       body: {
         message: 'Task information was returned.',
         tasks: toResponseTasks(tasksData, this.redactForNotReadyServer),
+        nextScheduledRunAt: this.healthcheck.getNextScheduledRunAt(),
+        nextScheduledRunIn: this.healthcheck.getNextScheduledRunIn(),
       },
     });
   } catch (error) {
@@ -159,6 +161,8 @@ async function handlerRunTasks(
       body: {
         message: 'Task information was returned.',
         tasks: toResponseTasks(tasks, this.redactForNotReadyServer),
+        nextScheduledRunAt: this.healthcheck.getNextScheduledRunAt(),
+        nextScheduledRunIn: this.healthcheck.getNextScheduledRunIn(),
       },
     });
   } catch (error) {

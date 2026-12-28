@@ -46,6 +46,21 @@ describe('filterListByRegex', () => {
 });
 
 describe('HealthCheck', () => {
+  it('has no time left to the next scheduled run without a schedule', () => {
+    expect(new HealthCheck(mockLogger()).getNextScheduledRunIn()).toBeNull();
+  });
+
+  it('reports the time left to the next scheduled run, never negative', () => {
+    const healthcheck = new HealthCheck(mockLogger());
+    (healthcheck as any).scheduled = { nextRunAt: Date.now() + 60000 };
+    const left = healthcheck.getNextScheduledRunIn() as number;
+    expect(left).toBeGreaterThan(59000);
+    expect(left).toBeLessThanOrEqual(60000);
+
+    (healthcheck as any).scheduled = { nextRunAt: Date.now() - 5000 };
+    expect(healthcheck.getNextScheduledRunIn()).toBe(0);
+  });
+
   it('Register items', () => {
     const healthcheck = new HealthCheck(mockLogger());
 

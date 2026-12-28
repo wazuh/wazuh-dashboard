@@ -23,7 +23,11 @@ export const tableColumns = (
           'healthcheck.statusPage.statusTable.columns.inspectButtonAriaLabel',
           { defaultMessage: 'Inspect' }
         )}
-        onClick={() => openFlyout(item)}
+        onClick={(event: React.MouseEvent) => {
+          // The row opens the flyout too: do not toggle it twice
+          event.stopPropagation();
+          openFlyout(item);
+        }}
       />
     ),
     width: '32px',

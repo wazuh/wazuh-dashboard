@@ -48,15 +48,10 @@ interface CheckFlyoutProps {
   check: TaskInfo;
   description?: HealthCheckDescription;
   formatDate: (date: string) => string;
-  setIsFlyoutVisible: React.Dispatch<React.SetStateAction<boolean>>;
+  onClose: () => void;
 }
 
-export const CheckFlyout = ({
-  check,
-  description,
-  formatDate,
-  setIsFlyoutVisible,
-}: CheckFlyoutProps) => {
+export const CheckFlyout = ({ check, description, formatDate, onClose }: CheckFlyoutProps) => {
   const { name, duration, startedAt, finishedAt, error, result, status, enabled, critical } = check;
 
   const callOut = !enabled && (
@@ -82,7 +77,7 @@ export const CheckFlyout = ({
       type="push"
       size="s"
       side="right"
-      onClose={() => setIsFlyoutVisible(false)}
+      onClose={onClose}
       aria-labelledby="pushedFlyoutTitle"
     >
       <EuiFlyoutHeader hasBorder>
