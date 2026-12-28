@@ -334,8 +334,8 @@ export class CreateIndexPatternWizard extends Component<
                 defaultMessage="An index pattern can match a single source, for example, {single}, or {multiple} data sources, {star}."
                 values={{
                   multiple: <strong>multiple</strong>,
-                  single: <EuiCode>filebeat-4-3-22</EuiCode>,
-                  star: <EuiCode>filebeat-*</EuiCode>,
+                  single: <EuiCode>wazuh-findings-v5-security</EuiCode>,
+                  star: <EuiCode>wazuh-findings-v5*</EuiCode>,
                 }}
               />
             ) as unknown) as string,
