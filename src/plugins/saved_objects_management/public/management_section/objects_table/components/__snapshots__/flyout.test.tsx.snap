@@ -587,7 +587,7 @@ exports[`Flyout should render cluster selector and import options when datasourc
           fullWidth={true}
           initialPromptText={
             <FormattedMessage
-              defaultMessage="Import"
+              defaultMessage="Select or drag and drop a file"
               id="savedObjectsManagement.objectsTable.flyout.importPromptText"
               values={Object {}}
             />
@@ -747,7 +747,7 @@ exports[`Flyout should render import step 1`] = `
           fullWidth={true}
           initialPromptText={
             <FormattedMessage
-              defaultMessage="Import"
+              defaultMessage="Select or drag and drop a file"
               id="savedObjectsManagement.objectsTable.flyout.importPromptText"
               values={Object {}}
             />
@@ -802,7 +802,7 @@ exports[`Flyout should render import step 1`] = `
       >
         <EuiButton
           data-test-subj="importSavedObjectsImportBtn"
-          disabled={false}
+          disabled={true}
           fill={true}
           isLoading={false}
           onClick={[Function]}

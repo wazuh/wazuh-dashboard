@@ -819,7 +819,7 @@ export class Flyout extends Component<FlyoutProps, FlyoutState> {
             initialPromptText={
               <FormattedMessage
                 id="savedObjectsManagement.objectsTable.flyout.importPromptText"
-                defaultMessage="Import"
+                defaultMessage="Select or drag and drop a file"
               />
             }
             onChange={this.setImportFile}
@@ -899,12 +899,12 @@ export class Flyout extends Component<FlyoutProps, FlyoutState> {
   }
 
   renderFooter() {
-    const { isLegacyFile, status, selectedDataSourceId } = this.state;
+    const { file, isLegacyFile, status, selectedDataSourceId } = this.state;
     const { done, close } = this.props;
 
     let confirmButton;
 
-    let importButtonDisabled = false;
+    let importButtonDisabled = !file;
     // If a data source is enabled, the import button should be disabled when there's no selected data source
     if (this.props.dataSourceEnabled && selectedDataSourceId === undefined) {
       importButtonDisabled = true;

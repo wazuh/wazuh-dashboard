@@ -119,7 +119,7 @@ exports[`ImportFlyout Component renders correctly 1`] = `
                             id="generated-id"
                             initialPromptText={
                               <FormattedMessage
-                                defaultMessage="Import"
+                                defaultMessage="Select or drag and drop a file"
                                 id="console.ImportFlyout.importPromptText"
                                 values={Object {}}
                               />
@@ -187,12 +187,12 @@ exports[`ImportFlyout Component renders correctly 1`] = `
                                       className="euiFilePicker__promptText"
                                     >
                                       <FormattedMessage
-                                        defaultMessage="Import"
+                                        defaultMessage="Select or drag and drop a file"
                                         id="console.ImportFlyout.importPromptText"
                                         values={Object {}}
                                       >
                                         <span>
-                                          Import
+                                          Select or drag and drop a file
                                         </span>
                                       </FormattedMessage>
                                     </div>
