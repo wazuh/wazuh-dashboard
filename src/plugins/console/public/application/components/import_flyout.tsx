@@ -146,7 +146,7 @@ export const ImportFlyout = ({ close, refresh }: ImportFlyoutProps) => {
             initialPromptText={
               <FormattedMessage
                 id="console.ImportFlyout.importPromptText"
-                defaultMessage="Import"
+                defaultMessage="Select or drag and drop a file"
               />
             }
             onChange={setImportFile}

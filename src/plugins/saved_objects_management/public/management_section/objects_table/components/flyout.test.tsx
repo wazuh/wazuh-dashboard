@@ -151,6 +151,37 @@ describe('Flyout', () => {
     expect(component.state('file')).toBe(undefined);
   });
 
+  it('should enable the import button only while a file is selected', () => {
+    const component = shallowRender(defaultProps);
+    const isImportDisabled = () =>
+      component.find('EuiButton[data-test-subj="importSavedObjectsImportBtn"]').prop('disabled');
+
+    expect(isImportDisabled()).toBe(true);
+    component.find('EuiCompressedFilePicker').simulate('change', [mockFile]);
+    expect(isImportDisabled()).toBe(false);
+    component.find('EuiCompressedFilePicker').simulate('change', []);
+    expect(isImportDisabled()).toBe(true);
+  });
+
+  it('should require both a file and a data source when data sources are enabled', () => {
+    const component = shallowRender({
+      ...defaultProps,
+      dataSourceEnabled: true,
+      // @ts-expect-error TS2739 TODO(ts-error): fixme
+      dataSourceManagement: dataSourceManagementMock,
+      notifications: notificationServiceMock.createStartContract(),
+    });
+    const isImportDisabled = () =>
+      component.find('EuiButton[data-test-subj="importSavedObjectsImportBtn"]').prop('disabled');
+
+    component.setState({ file: mockFile });
+    expect(isImportDisabled()).toBe(true);
+    component.setState({ selectedDataSourceId: 'ds-1' });
+    expect(isImportDisabled()).toBe(false);
+    component.setState({ file: undefined });
+    expect(isImportDisabled()).toBe(true);
+  });
+
   it('should handle invalid files', async () => {
     const component = shallowRender(defaultProps);
 
